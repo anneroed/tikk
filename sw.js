@@ -1,5 +1,5 @@
 // Øk VERSION ved hver publisering, ellers får ikke installerte apper den nye koden.
-const VERSION = '10';
+const VERSION = '11';
 const CACHE = `tikk-${VERSION}`;
 
 const PRECACHE = [
