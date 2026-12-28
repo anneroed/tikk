@@ -26,9 +26,9 @@ export const PARTS = [
   { id: 'marmor', category: 'face', name: 'Marmor', rarity: 'sjelden', source: { type: 'level', level: 3 } },
   { id: 'neon', category: 'face', name: 'Neon', rarity: 'episk', source: { type: 'level', level: 4 } },
   { id: 'galakse', category: 'face', name: 'Galakse', rarity: 'episk', source: { type: 'level', level: 5 } },
-  { id: 'midnatt', category: 'face', name: 'Midnatt', rarity: 'sjelden', source: { type: 'streak', count: 10 } },
+  { id: 'midnatt', category: 'face', name: 'Nordlys', rarity: 'sjelden', source: { type: 'streak', count: 10 } },
   { id: 'gull', category: 'face', name: 'Gull', rarity: 'episk', source: { type: 'days', count: 7 } },
-  { id: 'skifer', category: 'face', name: 'Skifer', rarity: 'vanlig', source: { type: 'pack', level: 6 } },
+  { id: 'skifer', category: 'face', name: 'Krystall', rarity: 'vanlig', source: { type: 'pack', level: 6 } },
   { id: 'pastell', category: 'face', name: 'Pastell', rarity: 'vanlig', source: { type: 'pack', level: 8 } },
   { id: 'arkade', category: 'face', name: 'Arkade', rarity: 'sjelden', source: { type: 'arcade', game: 'jag', count: 10, text: '10 klokker i Tidsjag' } },
   { id: 'hvelv', category: 'face', name: 'Hvelv', rarity: 'sjelden', source: { type: 'arcade', game: 'hvelv', count: 10, text: '10 låser på rad i Hvelvet' } },
@@ -135,25 +135,30 @@ export function pickPack(owned, level, score, rng = Math.random) {
 // --- Utseende: hvordan hver del tegnes ---
 
 const SERIF = 'Georgia, "Times New Roman", serif';
+const HANDWRITTEN = '"Chalkboard SE", "Noteworthy", "Comic Sans MS", cursive';
+const PIXEL = 'ui-monospace, "SF Mono", Menlo, monospace';
 const CONDENSED = '"Avenir Next Condensed", "Arial Narrow", system-ui, sans-serif';
 
-/** light: lys urskive, så viserne trenger mørkere farger. */
+/**
+ * light: lys urskive, så viserne trenger mørkere farger.
+ * rim: formen på klokka og art: motivet, begge fra face-art.js.
+ */
 export const FACES = {
   minimal: { fill: '#15181e', ring: '#2b313b', tick: '#4a525f', tickMajor: '#c4cad3', number: '#f2f4f7', cap: '#f2f4f7' },
-  papir: { light: true, fill: '#f4f0e7', ring: '#d8d0bf', tick: '#b5ad9c', tickMajor: '#3b3730', number: '#26231e', cap: '#26231e' },
-  retro: { light: true, fill: '#ecdfc2', fill2: '#d4bf95', ring: '#7a5c3a', doubleRing: true, tick: '#a08863', tickMajor: '#4a3520', number: '#3a2a18', cap: '#4a3520', font: SERIF },
-  sport: { fill: '#0f1317', ring: '#e8eef4', bezel: '#d7263d', tick: '#56606c', tickMajor: '#ffffff', number: '#ffffff', cap: '#d7263d', font: CONDENSED },
-  karbon: { fill: '#17191c', pattern: 'carbon', ring: '#474d55', tick: '#5d646d', tickMajor: '#d5d9de', number: '#e9ecef', cap: '#d5d9de', font: CONDENSED },
-  marmor: { light: true, fill: '#eeebe6', pattern: 'marble', ring: '#b9b2a6', tick: '#948c80', tickMajor: '#3d3a35', number: '#2d2a26', cap: '#2d2a26', font: SERIF },
-  neon: { fill: '#08060f', ring: '#ff3df2', glow: true, tick: '#3e2d57', tickMajor: '#5ef3ff', number: '#5ef3ff', cap: '#ff3df2' },
-  galakse: { fill: '#2a1a63', fill2: '#06030f', pattern: 'stars', ring: '#7b6cf0', tick: '#5b4f99', tickMajor: '#d9d2ff', number: '#efeaff', cap: '#efeaff' },
-  midnatt: { fill: '#10203d', fill2: '#050912', ring: '#22396a', tick: '#2f4878', tickMajor: '#8fb4ff', number: '#dbe6ff', cap: '#8fb4ff' },
-  skifer: { fill: '#2a323c', fill2: '#1a1f26', ring: '#4b5868', tick: '#5d6b7c', tickMajor: '#dfe6ee', number: '#eef2f6', cap: '#dfe6ee' },
-  pastell: { light: true, fill: '#f6e9f2', fill2: '#e6eefc', ring: '#c9b8e8', tick: '#b9a9d4', tickMajor: '#5b4a7a', number: '#4a3d66', cap: '#5b4a7a' },
-  arkade: { fill: '#1b0f3d', fill2: '#090418', ring: '#ffe14d', bezel: '#ff4fa3', tick: '#4a3a86', tickMajor: '#5ef3ff', number: '#ffe14d', cap: '#ff4fa3', font: CONDENSED },
-  hvelv: { fill: '#3a4048', fill2: '#1b1f24', pattern: 'carbon', ring: '#aeb8c4', doubleRing: true, tick: '#6c7682', tickMajor: '#e8edf2', number: '#e8edf2', cap: '#c8f560', font: CONDENSED },
-  kronograf: { fill: '#121418', fill2: '#050607', ring: '#c9ced6', doubleRing: true, bezel: '#ff5d73', tick: '#4b525c', tickMajor: '#f2f4f7', number: '#f2f4f7', cap: '#ff5d73', font: CONDENSED },
-  gull: { fill: '#1d1912', fill2: '#0d0b07', ring: '#d4af37', doubleRing: true, tick: '#6b5a32', tickMajor: '#e6c766', number: '#f1d98a', cap: '#d4af37', font: SERIF },
+  papir: { light: true, rim: 'hand', art: 'papir', fill: '#fdfbf3', ring: '#2f5fb3', tick: '#8aa6cf', tickMajor: '#2f5fb3', number: '#1f3f86', cap: '#1f3f86', font: HANDWRITTEN, weight: 700 },
+  retro: { light: true, rim: 'square', art: 'retro', fill: '#f4e6c6', ring: '#4a2411', tick: '#a9793f', tickMajor: '#5a2c14', number: '#4a2411', cap: '#5a2c14', font: SERIF },
+  sport: { rim: 'circle', art: 'sport', fill: '#10244f', fill2: '#0a1530', ring: '#f4f6f8', tick: '#8ea3cc', tickMajor: '#ffffff', number: '#ffffff', cap: '#ffffff', font: CONDENSED },
+  karbon: { rim: 'dodecagon', art: 'karbon', fill: '#1a1d21', ring: '#0c0d0f', tick: '#8a8f96', tickMajor: '#ffd60a', number: '#ffd60a', cap: '#ffd60a', font: CONDENSED },
+  marmor: { light: true, rim: 'circle', art: 'marmor', fill: '#fbfaf7', fill2: '#e9e5de', ring: '#c79a2b', tick: '#a39c91', tickMajor: '#3d3a35', number: '#2d2a26', cap: '#c79a2b', font: SERIF },
+  neon: { rim: 'circle', art: 'neon', fill: '#12061f', ring: '#ff3df2', glow: true, tick: '#8a4fb0', tickMajor: '#5ef3ff', number: '#8ff7ff', cap: '#ff3df2' },
+  galakse: { rim: 'circle', art: 'galakse', fill: '#2b1668', fill2: '#07031a', ring: '#a08bff', tick: '#8374c9', tickMajor: '#efeaff', number: '#ffffff', cap: '#ffd9f6' },
+  midnatt: { rim: 'circle', art: 'midnatt', fill: '#13264d', fill2: '#070d1f', ring: '#36f1a3', tick: '#5f7fb5', tickMajor: '#d8f7ea', number: '#ffffff', cap: '#36f1a3' },
+  skifer: { rim: 'octagon', art: 'skifer', fill: '#123a5c', ring: '#9be7f7', tick: '#8fc7dc', tickMajor: '#ffffff', number: '#ffffff', cap: '#c8f5ff' },
+  pastell: { light: true, rim: 'scallop', art: 'pastell', fill: '#ff9fc0', ring: '#ffffff', tick: '#a06fa0', tickMajor: '#4a2f6b', number: '#3d2560', cap: '#4a2f6b' },
+  arkade: { rim: 'pixel', art: 'arkade', fill: '#160a36', ring: '#0a0418', tick: '#7a62c9', tickMajor: '#5ef3ff', number: '#ffe14d', cap: '#ff4fa3', font: PIXEL },
+  hvelv: { rim: 'gear', art: 'hvelv', fill: '#46515c', fill2: '#262d34', ring: '#d3dce6', tick: '#98a4b1', tickMajor: '#ffffff', number: '#ffffff', cap: '#c8f560', font: CONDENSED },
+  kronograf: { rim: 'circle', art: 'kronograf', fill: '#14171c', fill2: '#050607', ring: '#c9ced6', tick: '#5b636e', tickMajor: '#ffffff', number: '#ffffff', cap: '#ff5d73', font: CONDENSED },
+  gull: { rim: 'sun', art: 'gull', fill: '#1d1608', ring: '#ffd35a', tick: '#a98832', tickMajor: '#ffe28a', number: '#ffe28a', cap: '#ffd35a', font: SERIF },
 };
 
 /** Viserfarger på mørk og lys urskive. */

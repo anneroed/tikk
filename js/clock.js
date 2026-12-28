@@ -1,29 +1,16 @@
 // Interaktiv analog klokke i SVG.
 // Tiden er ett tall: minutter. Begge viserne regnes ut fra det, så når minuttviseren
 // dras en hel runde, flytter timeviseren seg nøyaktig én time – akkurat som en ekte klokke.
+import { C, FACE_ART, RIMS, polar, svg } from './face-art.js';
 import { resolveDesign } from './parts.js';
 import { play } from './sound.js';
 import { currentDesign } from './store.js';
 import { hourAngle, minuteAngle, mod, shortestDelta } from './time.js';
 
-const NS = 'http://www.w3.org/2000/svg';
-const C = 100; // sentrum i viewBox 0 0 200 200
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 let uid = 0;
 // Filtre måles i klokkas koordinater. Ellers forsvinner en loddrett viser (bredde 0) helt.
 const WHOLE_CLOCK = { filterUnits: 'userSpaceOnUse', x: -20, y: -20, width: 240, height: 240 };
-
-function svg(tag, attributes = {}, ...children) {
-  const element = document.createElementNS(NS, tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
-  element.append(...children);
-  return element;
-}
-
-const polar = (angle, radius) => {
-  const radians = (angle * Math.PI) / 180;
-  return [C + radius * Math.sin(radians), C - radius * Math.cos(radians)];
-};
 
 const angleDistance = (a, b) => {
   const delta = Math.abs(mod(a - b, 360));
@@ -85,7 +72,7 @@ export function createClock(options = {}) {
   const defs = svg(
     'defs',
     {},
-    svg('filter', { id: `${id}-shadow`, ...WHOLE_CLOCK }, svg('feDropShadow', { dx: 0, dy: 1, stdDeviation: 1.2, 'flood-opacity': 0.45 })),
+    svg('filter', { id: `${id}-shadow`, ...WHOLE_CLOCK }, svg('feDropShadow', { dx: 0, dy: 0.8, stdDeviation: 1.5, 'flood-opacity': 0.75 })),
     svg(
       'filter',
       { id: `${id}-glow`, ...WHOLE_CLOCK },
@@ -161,46 +148,19 @@ export function createClock(options = {}) {
       );
       fill = `url(#${id}-bg)`;
     }
-    const base = svg('circle', { cx: C, cy: C, r: 97, class: 'clock-face' });
+    const rim = RIMS[look.rim ?? 'circle']();
+    const base = svg('path', { d: rim, class: 'clock-face' });
     if (fill) base.style.fill = fill;
     if (look.glow) base.setAttribute('filter', `url(#${id}-glow)`);
     const layers = [base];
 
-    if (look.pattern === 'marble') {
-      extras.push(
-        svg('clipPath', { id: `${id}-clip` }, svg('circle', { cx: C, cy: C, r: 95.5 })),
-        svg(
-          'filter',
-          { id: `${id}-marble`, x: 0, y: 0, width: '100%', height: '100%' },
-          svg('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.009 0.03', numOctaves: 4, seed: 7 }),
-          svg('feColorMatrix', { values: '0 0 0 0 0.42  0 0 0 0 0.4  0 0 0 0 0.37  4 0 0 0 -1.9' }),
-        ),
-      );
-      layers.push(svg('rect', { x: 0, y: 0, width: 200, height: 200, filter: `url(#${id}-marble)`, 'clip-path': `url(#${id}-clip)` }));
+    // Motivet klippes etter formen på klokka, og kanten tegnes oppå så den blir skarp.
+    const art = FACE_ART[look.art];
+    if (art) {
+      extras.push(svg('clipPath', { id: `${id}-clip` }, svg('path', { d: rim })));
+      layers.push(svg('g', { 'clip-path': `url(#${id}-clip)` }, ...art(id)));
+      layers.push(svg('path', { d: rim, class: 'clock-rim' }));
     }
-    if (look.pattern === 'carbon') {
-      extras.push(
-        svg(
-          'pattern',
-          { id: `${id}-carbon`, width: 6, height: 6, patternUnits: 'userSpaceOnUse' },
-          svg('rect', { width: 6, height: 6, fill: '#141619' }),
-          svg('rect', { width: 3, height: 3, fill: '#1e2125' }),
-          svg('rect', { x: 3, y: 3, width: 3, height: 3, fill: '#1e2125' }),
-        ),
-      );
-      layers.push(svg('circle', { cx: C, cy: C, r: 95.5, fill: `url(#${id}-carbon)` }));
-    }
-    if (look.pattern === 'stars') {
-      // Faste «tilfeldige» stjerner, så klokka ser lik ut hver gang.
-      for (let i = 0; i < 46; i += 1) {
-        const angle = (i * 137.5) % 360;
-        const radius = 12 + ((i * 53) % 80);
-        const [x, y] = polar(angle, radius);
-        layers.push(svg('circle', { cx: x, cy: y, r: 0.35 + ((i * 7) % 10) / 12, fill: '#ffffff', opacity: 0.25 + ((i * 3) % 7) / 10 }));
-      }
-    }
-    if (look.doubleRing) layers.push(svg('circle', { cx: C, cy: C, r: 92.5, fill: 'none', stroke: look.ring, 'stroke-width': 0.8 }));
-    if (look.bezel) layers.push(svg('path', { d: `M${C} 4.5 L${C - 5} 12 L${C + 5} 12 Z`, fill: look.bezel }));
 
     face.replaceChildren(svg('defs', {}, ...extras), ...layers);
   }
@@ -211,7 +171,7 @@ export function createClock(options = {}) {
       const [x, y] = polar(n * 30, 70);
       const text = (label, size, weight = 600) => {
         const node = svg('text', { x, y, class: 'num-text', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, label);
-        node.style.font = `${weight} ${size}px ${look.font ?? 'var(--font)'}`;
+        node.style.font = `${look.weight ?? weight} ${size}px ${look.font ?? 'var(--font)'}`;
         return node;
       };
       const quarter = n % 3 === 0;

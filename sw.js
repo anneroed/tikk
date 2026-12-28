@@ -1,5 +1,5 @@
 // Øk VERSION ved hver publisering, ellers får ikke installerte apper den nye koden.
-const VERSION = '10';
+const VERSION = '12';
 const CACHE = `tikk-${VERSION}`;
 
 const PRECACHE = [
@@ -14,6 +14,7 @@ const PRECACHE = [
   'js/sound.js',
   'js/time.js',
   'js/clock.js',
+  'js/face-art.js',
   'js/install.js',
   'js/levels/index.js',
   'js/levels/random.js',

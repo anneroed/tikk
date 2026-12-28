@@ -241,7 +241,15 @@ h2 {
   overflow: visible;
 }
 
+.clock-rim {
+  fill: none;
+  stroke: var(--clock-ring);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
 .clock-face {
+  stroke-linejoin: round;
   fill: var(--clock-face);
   stroke: var(--clock-ring);
   stroke-width: 3;

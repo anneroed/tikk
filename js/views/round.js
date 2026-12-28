@@ -215,7 +215,7 @@ export function roundView({ params, onCleanup }, practiceRound = null) {
     trickCard.replaceChildren(
       h('strong', {}, trick.name),
       h('p', { html: trick.text }),
-      trick.line ? h('div', { class: 'trick-line' }, trick.line.map((label) => h('span', {}, label))) : null,
+      ...(trick.line ? [h('div', { class: 'trick-line' }, trick.line.map((label) => h('span', {}, label)))] : []),
     );
     trickCard.hidden = false;
     const cleanup = trick.run?.({ clock, play });

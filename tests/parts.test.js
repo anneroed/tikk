@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CATEGORIES, DEFAULT_DESIGN, FACES, PARTS, RARITY, THEMES, earnedParts, pickPack } from '../js/parts.js';
+import { FACE_ART, RIMS } from '../js/face-art.js';
 import { seeded } from '../js/levels/random.js';
 
 const state = (overrides = {}) => ({
@@ -53,4 +54,22 @@ test('innsats og nivåer gir riktige deler', () => {
   assert.ok(earnedParts(state({ stats: { correct: 0, bestStreak: 0, days: ['a', 'b', 'c'] } })).includes('lava'));
   assert.ok(earnedParts(state({ levels: { 4: { passed: true } } })).includes('neon'));
   assert.ok(!earnedParts(state({ levels: { 4: { passed: false } } })).includes('neon'));
+});
+
+test('hver urskive har sitt eget motiv, og alle formene gir plass til strekene', () => {
+  const faces = Object.entries(FACES).filter(([id]) => id !== DEFAULT_DESIGN.face);
+  for (const [id, face] of faces) {
+    assert.ok(FACE_ART[face.art], `${id} mangler motiv`);
+    assert.ok(RIMS[face.rim], `${id} mangler form`);
+  }
+  assert.equal(new Set(faces.map(([, face]) => face.art)).size, faces.length, 'to urskiver har samme motiv');
+  assert.ok(new Set(faces.map(([, face]) => face.rim)).size >= 7);
+  for (const [name, rim] of Object.entries(RIMS)) {
+    // Midtpunktene på kantene ligger nærmest sentrum, så det er de som må være utenfor strekene.
+    const points = [...rim().matchAll(/(-?[\d.]+) (-?[\d.]+)(?=[LZ])/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    points.forEach(([x, y], i) => {
+      const [x2, y2] = points[(i + 1) % points.length];
+      assert.ok(name === 'circle' || Math.hypot((x + x2) / 2 - 100, (y + y2) / 2 - 100) >= 91, name);
+    });
+  }
 });
