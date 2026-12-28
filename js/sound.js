@@ -68,6 +68,25 @@ const SOUNDS = {
     tone(ctx, { frequency: 392, duration: 0.2, type: 'triangle', gain: 0.07 });
     tone(ctx, { frequency: 329.63, start: 0.12, duration: 0.3, type: 'triangle', gain: 0.06 });
   },
+  hop: (ctx) => tone(ctx, { frequency: 520, duration: 0.09, type: 'triangle', gain: 0.09 }),
+  hit: (ctx) => {
+    tone(ctx, { frequency: 740, duration: 0.1, type: 'square', gain: 0.045 });
+    tone(ctx, { frequency: 185, start: 0.07, duration: 0.22, type: 'triangle', gain: 0.16 });
+  },
+  crit: (ctx) => {
+    [587.33, 880, 1174.66].forEach((frequency, i) => tone(ctx, { frequency, start: i * 0.045, duration: 0.12, type: 'square', gain: 0.045 }));
+    tone(ctx, { frequency: 130, start: 0.12, duration: 0.35, type: 'sawtooth', gain: 0.09 });
+  },
+  boss: (ctx) => [146.83, 138.59, 110].forEach((frequency, i) => tone(ctx, { frequency, start: i * 0.13, duration: 0.3, type: 'sawtooth', gain: 0.05 })),
+  win: (ctx) => {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((frequency, i) => tone(ctx, { frequency, start: i * 0.1, duration: 0.45, type: 'triangle', gain: 0.1 }));
+    [523.25, 783.99, 1046.5].forEach((frequency) => tone(ctx, { frequency, start: 0.55, duration: 0.9, gain: 0.06 }));
+  },
+  flip: (ctx) => tone(ctx, { frequency: 420, duration: 0.05, type: 'triangle', gain: 0.08 }),
+  bolt: (ctx) => {
+    tone(ctx, { frequency: 160, duration: 0.12, type: 'square', gain: 0.07 });
+    tone(ctx, { frequency: 1046.5, start: 0.1, duration: 0.25, gain: 0.09 });
+  },
   tap: (ctx) => tone(ctx, { frequency: 1200, duration: 0.04, gain: 0.05 }),
   complete: (ctx) => {
     [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) =>

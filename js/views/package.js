@@ -120,3 +120,23 @@ export function openPackages() {
     showGift(0);
   });
 }
+
+/** Kort med uåpnede pakker, eller en liten beskjed om hvorfor det ikke ble noen pakke. */
+export function packCard(note = null) {
+  const count = getState().pending.length;
+  if (!count) return note ? h('p', { class: 'pack-note' }, note) : null;
+  const card = h(
+    'button',
+    {
+      class: 'pack-card',
+      type: 'button',
+      onclick: async () => {
+        await openPackages();
+        card.replaceWith(h('p', { class: 'pack-note' }, 'Delene ligger i samlingen din. Bytt klokke i verkstedet.'));
+      },
+    },
+    h('span', { class: 'pack-card-gift' }),
+    h('span', {}, h('strong', {}, count === 1 ? 'Du har en pakke!' : `Du har ${count} pakker!`), h('small', {}, 'Trykk for å åpne')),
+  );
+  return card;
+}

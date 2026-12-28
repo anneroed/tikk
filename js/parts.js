@@ -1,5 +1,6 @@
 // Klokkedeler hun kan samle: urskiver, visere, tallstiler og fargetemaer.
 // Ren data og regler, ingen DOM, så alt kan testes med node.
+import { starsOf } from './game.js';
 
 export const CATEGORIES = [
   { id: 'face', name: 'Urskiver', single: 'urskive' },
@@ -29,6 +30,8 @@ export const PARTS = [
   { id: 'gull', category: 'face', name: 'Gull', rarity: 'episk', source: { type: 'days', count: 7 } },
   { id: 'skifer', category: 'face', name: 'Skifer', rarity: 'vanlig', source: { type: 'pack', level: 6 } },
   { id: 'pastell', category: 'face', name: 'Pastell', rarity: 'vanlig', source: { type: 'pack', level: 8 } },
+  { id: 'arkade', category: 'face', name: 'Arkade', rarity: 'sjelden', source: { type: 'arcade', game: 'jag', count: 10, text: '10 klokker i Tidsjag' } },
+  { id: 'hvelv', category: 'face', name: 'Hvelv', rarity: 'sjelden', source: { type: 'arcade', game: 'hvelv', count: 10, text: '10 låser på rad i Hvelvet' } },
   { id: 'kronograf', category: 'face', name: 'Kronograf', rarity: 'episk', source: { type: 'level', level: 6 } },
 
   // Visere
@@ -38,6 +41,7 @@ export const PARTS = [
   { id: 'prikk', category: 'hands', name: 'Prikk', rarity: 'vanlig', source: { type: 'pack', level: 3 } },
   { id: 'pil', category: 'hands', name: 'Pil', rarity: 'sjelden', source: { type: 'level', level: 2 } },
   { id: 'glod', category: 'hands', name: 'Glød', rarity: 'episk', source: { type: 'streak', count: 20 } },
+  { id: 'lyn', category: 'hands', name: 'Lyn', rarity: 'episk', source: { type: 'stars', count: 24 } },
   { id: 'diamant', category: 'hands', name: 'Diamant', rarity: 'vanlig', source: { type: 'pack', level: 7 } },
 
   // Tall
@@ -57,6 +61,7 @@ export const PARTS = [
   { id: 'monokrom', category: 'theme', name: 'Monokrom', rarity: 'vanlig', source: { type: 'pack', level: 5 } },
   { id: 'lava', category: 'theme', name: 'Lava', rarity: 'sjelden', source: { type: 'days', count: 3 } },
   { id: 'aurora', category: 'theme', name: 'Aurora', rarity: 'sjelden', source: { type: 'total', count: 100 } },
+  { id: 'memo', category: 'theme', name: 'Konfetti', rarity: 'sjelden', source: { type: 'arcade', game: 'par', count: 14, low: true, text: 'Klokkepar på 14 trekk' } },
   { id: 'hav', category: 'theme', name: 'Hav', rarity: 'vanlig', source: { type: 'pack', level: 6 } },
   { id: 'sorbet', category: 'theme', name: 'Sorbet', rarity: 'vanlig', source: { type: 'pack', level: 7 } },
   { id: 'regnbue', category: 'theme', name: 'Regnbue', rarity: 'episk', source: { type: 'level', level: 8 } },
@@ -81,6 +86,10 @@ export function howToGet(part) {
       return `Øv ${source.count} ulike dager`;
     case 'total':
       return `${source.count} riktige til sammen`;
+    case 'stars':
+      return `Alle ${source.count} stjernene`;
+    case 'arcade':
+      return source.text;
     default:
       return '';
   }
@@ -88,12 +97,17 @@ export function howToGet(part) {
 
 /** Alle deler hun har gjort seg fortjent til uten pakke: nivåer og innsats. */
 export function earnedParts(state) {
-  const { stats, levels } = state;
+  const { stats, levels, arcade = {} } = state;
   return PARTS.filter(({ source }) => {
     if (source.type === 'level') return Boolean(levels[source.level]?.passed);
     if (source.type === 'streak') return stats.bestStreak >= source.count;
     if (source.type === 'days') return stats.days.length >= source.count;
     if (source.type === 'total') return stats.correct >= source.count;
+    if (source.type === 'stars') return Object.values(levels).reduce((sum, level) => sum + starsOf(level), 0) >= source.count;
+    if (source.type === 'arcade') {
+      const best = arcade[source.game];
+      return best !== undefined && (source.low ? best <= source.count : best >= source.count);
+    }
     return false;
   }).map((part) => part.id);
 }
@@ -136,6 +150,8 @@ export const FACES = {
   midnatt: { fill: '#10203d', fill2: '#050912', ring: '#22396a', tick: '#2f4878', tickMajor: '#8fb4ff', number: '#dbe6ff', cap: '#8fb4ff' },
   skifer: { fill: '#2a323c', fill2: '#1a1f26', ring: '#4b5868', tick: '#5d6b7c', tickMajor: '#dfe6ee', number: '#eef2f6', cap: '#dfe6ee' },
   pastell: { light: true, fill: '#f6e9f2', fill2: '#e6eefc', ring: '#c9b8e8', tick: '#b9a9d4', tickMajor: '#5b4a7a', number: '#4a3d66', cap: '#5b4a7a' },
+  arkade: { fill: '#1b0f3d', fill2: '#090418', ring: '#ffe14d', bezel: '#ff4fa3', tick: '#4a3a86', tickMajor: '#5ef3ff', number: '#ffe14d', cap: '#ff4fa3', font: CONDENSED },
+  hvelv: { fill: '#3a4048', fill2: '#1b1f24', pattern: 'carbon', ring: '#aeb8c4', doubleRing: true, tick: '#6c7682', tickMajor: '#e8edf2', number: '#e8edf2', cap: '#c8f560', font: CONDENSED },
   kronograf: { fill: '#121418', fill2: '#050607', ring: '#c9ced6', doubleRing: true, bezel: '#ff5d73', tick: '#4b525c', tickMajor: '#f2f4f7', number: '#f2f4f7', cap: '#ff5d73', font: CONDENSED },
   gull: { fill: '#1d1912', fill2: '#0d0b07', ring: '#d4af37', doubleRing: true, tick: '#6b5a32', tickMajor: '#e6c766', number: '#f1d98a', cap: '#d4af37', font: SERIF },
 };
@@ -149,6 +165,7 @@ export const THEMES = {
   godteri: { dark: { hour: '#ff8fc7', minute: '#7ee6ff', second: '#fff275' }, light: { hour: '#d6338a', minute: '#1594b8', second: '#b39b00' } },
   monokrom: { dark: { hour: '#f2f4f7', minute: '#9aa3ae', second: '#ff5d73' }, light: { hour: '#1d2025', minute: '#6b7480', second: '#d62d4a' } },
   lava: { dark: { hour: '#ff6a3d', minute: '#ffd23f', second: '#ff2e63' }, light: { hour: '#c73e12', minute: '#b88a00', second: '#c4103f' } },
+  memo: { dark: { hour: '#ff7ac6', minute: '#ffe14d', second: '#5ef3ff' }, light: { hour: '#c21f85', minute: '#a07800', second: '#0b8fb3' } },
   hav: { dark: { hour: '#4fd1c5', minute: '#5b9dff', second: '#ffd166' }, light: { hour: '#0f8a7e', minute: '#1f5fd1', second: '#b8860b' } },
   sorbet: { dark: { hour: '#ffb3c7', minute: '#b5f5a8', second: '#ffe08a' }, light: { hour: '#d6457a', minute: '#3f9a2e', second: '#b88a00' } },
   regnbue: { dark: { hour: '#ff6b9a', minute: '#5cc8ff', second: '#ffe066' }, light: { hour: '#d6336c', minute: '#1c7ed6', second: '#c99a00' } },

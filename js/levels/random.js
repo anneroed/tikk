@@ -13,7 +13,9 @@ export function shuffle(rng, list) {
 export function seeded(seed = 1) {
   let value = seed >>> 0;
   return () => {
-    value = (value * 1664525 + 1013904223) >>> 0;
-    return value / 2 ** 32;
+    value = (value + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(value ^ (value >>> 15), value | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
   };
 }

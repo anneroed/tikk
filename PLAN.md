@@ -1,6 +1,6 @@
 # Tikk – plan
 
-Status: fase 1–4 er ferdige, pluss øvingsrom. Fase 5 (publisering) pågår.
+Status: fase 1–5 er ferdige. Spillversjonen (dueller, triks, spillhall) er bygget etter tilbakemelding fra brukeren.
 
 En PWA som lærer klokka, fra urskiven til regning med tid. Mørk, moderne smartklokke-stil.
 All data ligger i `localStorage` på enheten.
@@ -10,7 +10,7 @@ All data ligger i `localStorage` på enheten.
 | Skjerm | Adresse | Innhold |
 | --- | --- | --- |
 | Hjem | `#/` | Hennes klokke viser tiden nå (trykk: «Hva er klokka?»), læringsløypa med 8 nivåer, snarveier til verksted og samling, lydknapp |
-| Nivå – forklaring | `#/niva/2` | Kort, interaktiv forklaring i 4–6 kort, med klokke hun kan dra i. Siste kort: «Start oppgaver» |
+| Nivå – forklaring | `#/niva/2` | Kort, interaktiv forklaring i 2–3 kort, med klokke hun kan dra i. Siste kort: «Start oppgaver» |
 | Oppgaverunde | `#/niva/2/oppgaver` | 5 spørsmål, fremdriftsprikker, tilbakemelding etter hvert svar, oppsummering til slutt |
 | Pakke | inne i oppgaverunden | Etter runden: en pakke som åpnes og avslører en ny klokkedel |
 | Samling | `#/samling` | Alle deler i rutenett, med tomme, låste plasser for det som mangler |
@@ -41,3 +41,16 @@ Alle skjermer unntatt Hjem har tilbakeknapp. Midt i en runde spør appen før de
    Regelen læres som «legg til 12 etter klokka tolv på dagen».
 5. **Finpuss og publisering**
    Repetisjon av fullførte nivåer, ikoner, publisering (GitHub Pages som de andre appene).
+
+## Spillversjonen
+
+Bakgrunn: appen ble opplevd som litt kjedelig. Hun ville ha mer spill, triks underveis, og flere oppgaver
+med å stille klokka og digital tid. Analog klokke skal fortsatt læres først.
+
+- **Dueller:** hvert nivå har en tidstyv med 8 energi. Riktig svar er et treff, og fra tredje på rad dobbelt.
+  Feilfritt tar det 5 oppgaver, ellers opptil 10. Seier fullfører nivået og gir 1–3 stjerner. Ingenting går tapt ved tap.
+- **Triks:** 12 fremgangsmåter som læres nivå for nivå. De er gratis, og de skal aldri røpe svaret (testes).
+- **Tast tiden:** ny oppgavetype i nivå 3, 4, 5, 7 og 8. «Still klokka» og «Tast tiden» kommer alltid blant de fem første.
+- **Spillhall:** Tidsjag (fra nivå 2), Hvelvet og Klokkepar (fra nivå 3). Digital tid dukker først opp etter nivå 3,
+  og 24 timer etter nivå 7.
+- **Poeng, rang og nye klokkedeler** for stjerner og rekorder.

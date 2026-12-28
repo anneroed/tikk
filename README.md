@@ -11,12 +11,14 @@ npm test
 
 ## Innhold
 
-- **Læringsløype** med 8 nivåer som låses opp etter hverandre (4 av 5 riktige). Hvert nivå har en kort,
-  interaktiv forklaring og runder på 5 oppgaver fra lett til vanskeligere.
+- **Læringsløype** med 8 nivåer. Hvert nivå har en interaktiv forklaring og en duell mot en tidstyv
+  (`js/bosses.js`). Spillreglene ligger i `js/game.js`.
+- **Triks** (`js/tricks.js`) hjelper henne med å tenke, uten å gi svaret.
+- **Spillhall** (`js/views/arcade.js`) med Tidsjag, Hvelvet og Klokkepar.
 - **Klokka** (`js/clock.js`) er SVG der viserne kan dras. Tiden er ett tall i minutter, så timeviseren
   følger minuttviseren automatisk. Med sekundviser hopper minuttviseren hele minutter.
 - **Øvingsrom** med blandede runder på 10 oppgaver. Nivåer med mange feil kommer oftere.
-- **Belønninger** (`js/parts.js`): 37 klokkedeler. De beste for å fullføre nivåer, pakker etter runder
+- **Belønninger** (`js/parts.js`): 41 klokkedeler. De beste for å fullføre nivåer, pakker etter runder
   (bare fra nivået som spilles, så det ikke lønner seg å repetere lette nivåer), og sjeldne deler for innsats.
   Samling med tomme plasser og klokkeverksted.
 - **Foreldremodus** i Innstillinger låser opp alle nivåer (ikke delene).

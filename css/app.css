@@ -1858,7 +1858,938 @@ h2 {
   margin-bottom: -8px;
 }
 
+.round-progress {
+  min-width: 0;
+}
+
 .round-progress span {
   flex: 0 1 28px;
-  min-width: 10px;
+  width: auto;
+  min-width: 6px;
+}
+
+/* --- Stjerner, rang og poeng --- */
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--line);
+}
+
+.stars .icon {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.stars .is-on {
+  color: #ffd84a;
+}
+
+.rank-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.rank-badge {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.rank-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.rank-text small {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-bar {
+  height: 7px;
+  margin: 5px 0 3px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.rank-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+/* --- Tidstyvene --- */
+
+.boss-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.boss-question {
+  fill: var(--muted);
+  font: 800 44px var(--font);
+}
+
+.boss-art.is-caught .boss-face {
+  opacity: 0.85;
+}
+
+.wanted-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--boss-dark) 75%, #0a0c10), #14171d 85%);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--boss) 45%, transparent);
+}
+
+.wanted-art {
+  width: 112px;
+  flex: none;
+  animation: float 3.4s ease-in-out infinite;
+}
+
+.wanted-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.wanted-text small {
+  color: var(--boss);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.wanted-text strong {
+  font-size: 25px;
+  line-height: 1.1;
+}
+
+.wanted-go {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 8px 10px 8px 16px;
+  border-radius: 999px;
+  background: var(--boss);
+  color: #0b0d12;
+  font-weight: 750;
+}
+
+.wanted-go .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.level-boss {
+  width: 48px;
+  flex: none;
+}
+
+/* --- Duellen --- */
+
+.duel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--boss-dark) 60%, #0a0c10), #14171d 80%);
+}
+
+.duel-portrait {
+  width: 70px;
+  flex: none;
+}
+
+.duel-portrait .boss-art {
+  animation: float 2.8s ease-in-out infinite;
+}
+
+.duel.is-weak .duel-portrait .boss-art {
+  animation: shake 0.5s linear infinite;
+}
+
+.duel-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.duel-info strong {
+  font-size: 18px;
+}
+
+.duel-health {
+  display: flex;
+  gap: 3px;
+  margin: 5px 0;
+}
+
+.duel-health span {
+  flex: 1;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--boss);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.duel-health .is-empty {
+  background: rgb(255 255 255 / 0.12);
+  transform: scaleY(0.55);
+}
+
+.duel-speech {
+  color: #c9ced7;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.duel-portrait.is-hit {
+  animation: bossHit 0.45s ease;
+}
+
+.duel-portrait.is-crit {
+  animation: bossHit 0.3s ease 2;
+}
+
+.duel-portrait.is-laughing {
+  animation: bossLaugh 0.6s ease;
+}
+
+.float-text {
+  position: absolute;
+  left: 50px;
+  top: 0;
+  z-index: 3;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  text-shadow: 0 2px 8px #000;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: floatUp 1s ease-out forwards;
+}
+
+.float-text.is-crit {
+  color: #ffd84a;
+  font-size: 24px;
+}
+
+.clock-stage {
+  position: relative;
+}
+
+@keyframes bossHit {
+  20% {
+    transform: translateX(12px) rotate(9deg) scale(0.88);
+    filter: brightness(2.4);
+  }
+  55% {
+    transform: translateX(-7px) rotate(-6deg);
+  }
+}
+
+@keyframes bossLaugh {
+  25%,
+  75% {
+    transform: translateY(-6px) scale(1.08);
+  }
+  50% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.7);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+
+.round-content.is-duel .clock-stage {
+  width: min(66vw, 38dvh, 300px);
+}
+
+.round-content {
+  gap: 14px;
+}
+
+.feedback.is-quick {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 20px);
+  z-index: 8;
+  translate: -50% 0;
+  padding: 12px 22px 12px 14px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+  white-space: nowrap;
+}
+
+/* --- Triks --- */
+
+.trick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.trick-bar:empty {
+  display: none;
+}
+
+.trick-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 15px 0 11px;
+  border-radius: 999px;
+  background: #251f3d;
+  color: #cbb8ff;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.trick-button .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.trick-button.is-on {
+  background: #cbb8ff;
+  color: #171029;
+}
+
+.trick-bar.is-nudging .trick-button:not(.is-on) {
+  animation: trickPulse 1.4s ease-in-out 3;
+}
+
+.trick-card {
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: #1b1730;
+  animation: rise 0.25s ease;
+}
+
+.trick-card p {
+  color: #d9d3ea;
+}
+
+.trick-line {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  color: #cbb8ff;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.trick-line::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 14px;
+  right: 14px;
+  border-top: 2px dashed #6f5fb0;
+}
+
+.trick-line span::before {
+  content: '';
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 0 auto 5px;
+  border-radius: 50%;
+  background: #cbb8ff;
+}
+
+@keyframes trickPulse {
+  50% {
+    box-shadow: 0 0 0 5px rgb(203 184 255 / 0.25);
+  }
+}
+
+.quarter-lines {
+  fill: none;
+  stroke: var(--clock-number);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
+}
+
+.clock .num.mark-pick .num-mark {
+  fill: #cbb8ff;
+}
+
+.clock .num.mark-pick .num-text {
+  fill: #171029;
+}
+
+.trick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trick-page {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.trick-page p {
+  margin-top: 3px;
+  color: #c9ced7;
+  font-size: 15px;
+}
+
+.trick-page.is-locked {
+  opacity: 0.55;
+}
+
+.trick-clock {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  min-height: 60px;
+  flex: none;
+}
+
+/* --- Digital klokke hun stiller selv --- */
+
+.dial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.dial-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.dial-digits {
+  min-width: 96px;
+  padding: 10px 0;
+  border-radius: 16px;
+  background: #050608;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--accent);
+  font: 700 46px/1 ui-monospace, 'SF Mono', Menlo, monospace;
+  text-align: center;
+  transition: box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.dial-colon {
+  color: var(--accent);
+  font: 700 40px/1 ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.dial-step {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  touch-action: none;
+}
+
+.dial-step:active {
+  background: var(--line);
+}
+
+.dial.is-locked .dial-step {
+  visibility: hidden;
+}
+
+.is-right > .dial-digits {
+  box-shadow: inset 0 0 0 2px var(--right);
+  color: var(--right);
+}
+
+.is-wrong > .dial-digits {
+  box-shadow: inset 0 0 0 2px var(--wrong);
+  color: var(--wrong);
+}
+
+/* --- Resultat etter duell --- */
+
+.summary {
+  padding-top: 8px;
+}
+
+.summary-boss {
+  width: 150px;
+}
+
+.summary.is-won .summary-boss {
+  animation: reveal 0.6s cubic-bezier(0.2, 1.3, 0.4, 1);
+  filter: drop-shadow(0 0 34px color-mix(in srgb, var(--boss) 45%, transparent));
+}
+
+.summary > .stars .icon {
+  width: 38px;
+  height: 38px;
+}
+
+.summary > .stars .is-on {
+  animation: reveal 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+
+.summary > .stars .icon:nth-child(1) {
+  animation-delay: 0.25s;
+}
+
+.summary > .stars .icon:nth-child(2) {
+  animation-delay: 0.45s;
+}
+
+.summary > .stars .icon:nth-child(3) {
+  animation-delay: 0.65s;
+}
+
+.summary-quote {
+  color: #c9ced7;
+  font-style: italic;
+}
+
+.summary-points {
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.record-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #ffd84a;
+  color: #241b00;
+  font-weight: 750;
+}
+
+.record-chip .icon {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+/* --- Spillhall --- */
+
+.is-jag {
+  --game: #ff7a59;
+}
+
+.is-hvelv {
+  --game: #5ce1a0;
+}
+
+.is-par {
+  --game: #b58cff;
+}
+
+.game-tiles,
+.tile-row.is-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.game-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 12px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--game) 14%, var(--surface));
+  line-height: 1.25;
+}
+
+.game-tile small,
+.game-row small {
+  color: #aab1bd;
+  font-size: 13px;
+}
+
+.game-tile:disabled,
+.game-row:disabled {
+  opacity: 0.5;
+}
+
+.game-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  margin-bottom: 6px;
+  border-radius: 13px;
+  background: var(--game);
+  color: #0b0d12;
+}
+
+.game-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--game) 12%, var(--surface));
+}
+
+.game-row .game-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0;
+}
+
+.game-row strong {
+  font-size: 19px;
+}
+
+.game-row .game-best {
+  color: var(--game);
+  font-weight: 650;
+}
+
+.tile-row.is-three .tile {
+  padding: 14px 12px;
+}
+
+.tile-row.is-three small {
+  font-size: 13px;
+}
+
+.game-counter {
+  margin-left: auto;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-counter.is-pop {
+  animation: pop 0.35s ease;
+}
+
+.game-content {
+  align-items: stretch;
+}
+
+.time-bar {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.time-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: #ff7a59;
+  transition: width 0.1s linear;
+}
+
+.time-bar .is-low {
+  background: var(--second);
+  animation: blink 0.5s linear infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.rush-goal {
+  display: grid;
+  place-items: center;
+  min-height: 76px;
+  text-align: center;
+}
+
+.rush-goal h1 {
+  font-size: 34px;
+}
+
+.clock-stage.is-flash {
+  animation: stageFlash 0.4s ease;
+}
+
+@keyframes stageFlash {
+  30% {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 26px var(--right));
+  }
+}
+
+.part-chips {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  min-height: 34px;
+}
+
+.part-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 13px 5px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--wrong);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.part-chip.is-right {
+  color: var(--right);
+}
+
+.part-chip .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.bolts {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.bolts span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.bolts .is-current {
+  box-shadow: inset 0 0 0 2px #5ce1a0;
+}
+
+.bolts .is-open {
+  background: #5ce1a0;
+  color: #0b0d12;
+}
+
+.bolts .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.vault-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.vault-area .clock-stage {
+  width: min(66vw, 38dvh, 300px);
+}
+
+.vault-area.is-shaking {
+  animation: vaultShake 0.4s ease;
+}
+
+@keyframes vaultShake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+
+.vault-message {
+  min-height: 1.5em;
+  text-align: center;
+  font-weight: 600;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.flip-card {
+  aspect-ratio: 1;
+  perspective: 600px;
+}
+
+.flip-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease;
+}
+
+.flip-card.is-open .flip-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-front,
+.flip-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-radius: 18px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.flip-back {
+  background: linear-gradient(145deg, #4a3a86, #2a2150);
+  color: #b58cff;
+}
+
+.flip-front {
+  transform: rotateY(180deg);
+  background: var(--surface-2);
+  pointer-events: none;
+}
+
+.flip-card.is-found .flip-front {
+  box-shadow: inset 0 0 0 2px var(--right);
+}
+
+.card-digital {
+  color: var(--accent);
+  font: 700 clamp(20px, 6.6vw, 30px)/1 ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.card-words {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Klokka, tallhjulene og «Sjekk» skal synes samtidig, også på små telefoner. */
+.round-content.is-duel.has-dial .clock-stage,
+.round-content.has-dial .clock-stage {
+  width: min(46vw, 25dvh, 220px);
+}
+
+.has-dial .dial-step {
+  height: 40px;
+}
+
+.has-dial .dial-digits {
+  padding: 7px 0;
+  font-size: 40px;
+}
+
+/* Forklaringene: klokka, teksten og «Neste» skal få plass uten å bla. */
+.level-content {
+  gap: 13px;
+}
+
+.level-content .clock-stage {
+  width: min(76vw, 38dvh, 330px);
+}
+
+.level-content.has-panel .clock-stage {
+  width: min(60vw, 27dvh, 280px);
+}
+
+.level-content .step-card {
+  gap: 8px;
+  padding: 16px 18px;
+}
+
+.step-extra.is-chips:empty {
+  display: none;
+}
+
+.level-content .day-panel {
+  gap: 9px;
+  padding: 11px 14px;
+}
+
+.level-content .digital {
+  padding: 7px 14px;
+}
+
+.level-content .digital-time {
+  font-size: 28px;
+}
+
+.level-content .chip {
+  padding: 0 13px;
+}
+
+@media (max-height: 700px) {
+  .level-content {
+    gap: 10px;
+  }
+
+  .level-content .clock-stage {
+    width: min(68vw, 34dvh);
+  }
+
+  .level-content.has-panel .clock-stage {
+    width: min(52vw, 24dvh);
+  }
 }

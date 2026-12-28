@@ -26,77 +26,27 @@ function describeDirection(time) {
 
 export const intro = [
   {
-    title: 'Dette er en urskive',
-    text: 'En analog klokke har en rund urskive med tallene 1 til 12. Tallene står alltid i samme rekkefølge, og 12 står øverst.',
-    clock: { time: 10 * 60 + 10, highlight: ['numbers'] },
-  },
-  {
-    title: 'Tre visere',
-    text: `En klokke kan ha tre visere: ${HOUR}, ${MINUTE} og ${SECOND}. Navnene brukes i hele appen, så nå skal vi bli godt kjent med hver av dem.`,
-    clock: { time: WITH_SECONDS, seconds: true, running: true, highlight: ['hour', 'minute', 'second'] },
-  },
-  {
-    title: 'Timeviseren',
-    text: `${capitalize(HOUR)} er <b>den korte, tykke</b>. Den viser hvilken time det er. Den går så sakte at du nesten ikke ser at den beveger seg.`,
-    clock: { time: WITH_SECONDS, seconds: true, highlight: ['hour'] },
-    label: () => 'Kort og tykk = timer',
-  },
-  {
-    title: 'Minuttviseren',
-    text: `${capitalize(MINUTE)} er <b>den lange</b>. Den viser minuttene. Den bruker én time på å gå en hel runde.`,
-    clock: { time: WITH_SECONDS, seconds: true, highlight: ['minute'] },
-    label: () => 'Lang = minutter',
-  },
-  {
-    title: 'Sekundviseren',
-    text: `${capitalize(SECOND)} er <b>den tynne som går fort</b>. Den går en hel runde hvert minutt. Mange klokker har ikke sekundviser, så den bruker vi ikke før senere.`,
-    clock: { time: WITH_SECONDS, seconds: true, running: true, tickSound: true, highlight: ['second'] },
-    label: () => 'Tynn og rask = sekunder',
+    title: 'Urskiven',
+    text: '12 tall, og 12 står alltid øverst. Rundt kanten er det 60 små streker, og det er 5 steg mellom hvert tall.',
+    clock: { time: 10 * 60 + 10, highlight: ['numbers', 'ticks'] },
   },
   {
     title: 'Hvem er hvem?',
-    text: 'Trykk på viserne en etter en. Husk: jo kortere viser, jo saktere går den.',
+    text: `Kort og tykk er ${HOUR}. Lang er ${MINUTE}. Tynn og rask er ${SECOND}. Trykk på dem!`,
     clock: { time: WITH_SECONDS, seconds: true, running: true, tappable: 'hands' },
     tapPrompt: 'Trykk på en viser',
-    onTap: (target) => {
-      if (target.kind !== 'hand') return 'Det er et tall. Prøv å treffe en viser.';
-      return {
-        hour: 'Timeviseren: kort og tykk, viser timene',
-        minute: 'Minuttviseren: lang, viser minuttene',
-        second: 'Sekundviseren: tynn og rask, viser sekundene',
-      }[target.hand];
-    },
+    onTap: (target) =>
+      ({
+        hour: 'Timeviseren: viser timene',
+        minute: 'Minuttviseren: viser minuttene',
+        second: 'Sekundviseren: viser sekundene',
+      })[target.hand],
   },
   {
     title: 'Med klokka',
-    text: 'Viserne går alltid samme vei rundt: fra 12 til 1, så 2, 3, 4 og videre. Den veien kaller vi «med klokka». Etter 12 begynner det på 1 igjen.',
-    clock: { time: 3 * 60, highlight: ['minute'] },
-    action: {
-      label: 'Se viserne gå',
-      run: (clock) => clock.animateTo(clock.getTime() + 60, { duration: 4000, direction: 'forward', sound: true }),
-    },
-  },
-  {
-    title: 'Hvilken vei?',
-    text: `Dra ${MINUTE} med klokka: fra 12 mot 1 og 2. Prøv også andre veien, så ser du forskjellen.`,
+    text: `Viserne går alltid fra 12 til 1, 2, 3 og videre. Det heter <b>med klokka</b>. Dra ${MINUTE} den veien.`,
     clock: { time: 3 * 60, drag: ['minute'] },
     label: describeDirection,
-  },
-  {
-    title: 'Fire faste punkter',
-    text: '12 står øverst og 6 står nederst. 3 og 9 står på hver sin side, midt mellom dem. Finner du disse fire, finner du alle de andre tallene.',
-    clock: { time: 10 * 60 + 10, highlight: ['quarters'] },
-  },
-  {
-    title: '60 små streker',
-    text: 'Rundt kanten er det 60 små streker. Mellom to tall er det alltid 5 steg. Strekene brukes til å telle minutter, som du lærer om snart.',
-    clock: { time: 10 * 60 + 10, highlight: ['ticks'] },
-  },
-  {
-    title: 'Prøv selv',
-    text: `Dra ${MINUTE} med klokka. Se at ${HOUR} også flytter seg, bare mye saktere.`,
-    clock: { time: 3 * 60, drag: ['minute'] },
-    hint: 'Dra den lange viseren rundt',
   },
 ];
 

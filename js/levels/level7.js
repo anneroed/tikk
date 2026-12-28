@@ -1,63 +1,43 @@
 // Nivå 7: digital klokke og 24-timersklokka.
 // Analog klokke viser bare 12 timer. Merket «om ettermiddagen» forteller hvilken halvdel av døgnet det er.
 import { capitalize, dayPart, digital, mod, timePhrase } from '../time.js';
-import { HOUR } from '../ui.js';
 import { dayPanel } from '../views/digital.js';
-import { likelyMistakes, wrongTimes } from './common.js';
+import { dialQuestion, likelyMistakes, wrongTimes } from './common.js';
 import { pick, shuffle } from './random.js';
 
 const at = (hour, minute = 0) => hour * 60 + minute;
 const d24 = (time) => digital(time, { hours24: true });
 const goTo = (time) => (clock) => clock.animateTo(time, { duration: 1400, direction: 'forward', sound: true });
+const exactly = (time) => (clock) => clock.animateTo(time, { duration: 1200, direction: 'exact', sound: true });
 
 /** Fra 24-timers til slik vi sier det: «halv tre om ettermiddagen». */
 const spoken = (time) => `${timePhrase(time)} ${dayPart(time).name}`;
 
 export const intro = [
   {
-    title: 'Digital klokke',
-    text: 'En digital klokke viser tiden med tall: først timene, så et kolon, så minuttene. 07:45 betyr 7 timer og 45 minutter, altså kvart på åtte.',
-    clock: { time: at(7, 45) },
-    panel: dayPanel,
-  },
-  {
-    title: 'Døgnet har 24 timer',
-    text: 'Den analoge klokka går rundt to ganger hvert døgn: først fra midnatt til midt på dagen, så fra midt på dagen til midnatt. Den digitale klokka teller videre etter 12: 13, 14, 15 … helt til 23.',
+    title: 'Etter 12 kommer 13',
+    text: 'Døgnet har 24 timer, men klokka har bare 12 tall. Etter midt på dagen teller den digitale videre: 13, 14, 15 …',
     clock: { time: at(9) },
     panel: dayPanel,
     actions: [
-      { label: 'Spol en halv dag', run: goTo(at(21)) },
-      { label: 'Tilbake til morgen', run: (clock) => clock.animateTo(at(9), { duration: 1100, direction: 'exact' }) },
+      { label: 'Spol til kvelden', run: goTo(at(21)) },
+      { label: 'Tilbake', run: exactly(at(9)) },
     ],
   },
   {
-    title: 'Legg til 12',
-    text: `Etter klokka 12 på dagen legger du til 12 på timen. Klokka 2 om ettermiddagen blir 14:00, og halv tre om ettermiddagen blir 14:30. ${capitalize(HOUR)} står likt, det er bare tallet som er annerledes.`,
-    clock: { time: at(2) },
+    title: 'Tolv er trikset',
+    text: 'Klokka 2 på dagen er 2 + 12 = <b>14</b>. Og 18 på den digitale er 18 − 12 = <b>6</b>.',
+    clock: { time: at(14) },
     panel: dayPanel,
     actions: [
-      { label: '2 om natta', run: (clock) => clock.animateTo(at(2), { duration: 1100, direction: 'exact' }) },
-      { label: '2 om ettermiddagen', run: (clock) => clock.animateTo(at(14), { duration: 1400, direction: 'forward' }) },
-      { label: 'Halv tre', run: (clock) => clock.animateTo(at(14, 30), { duration: 1100, direction: 'exact' }) },
+      { label: '2 om natta', run: exactly(at(2)) },
+      { label: '2 på dagen', run: exactly(at(14)) },
+      { label: '6 om kvelden', run: exactly(at(18)) },
     ],
-  },
-  {
-    title: 'Trekk fra 12',
-    text: 'Andre veien: ser du 18:45 på en digital klokke, trekker du fra 12. 18 − 12 = 6, så det er kvart på sju om kvelden.',
-    clock: { time: at(18, 45), highlight: ['hour', 'minute'] },
-    panel: dayPanel,
-    label: (time) => capitalize(spoken(Math.round(time))),
-  },
-  {
-    title: 'Midnatt',
-    text: 'Ved midnatt starter døgnet på nytt, og klokka viser 00:00. 00:30 er halv ett om natta.',
-    clock: { time: at(0, 30) },
-    panel: dayPanel,
-    label: () => 'Halv ett om natta',
   },
   {
     title: 'Prøv selv',
-    text: 'Dra viserne rundt og se den digitale klokka følge med, gjennom hele døgnet.',
+    text: 'Dra viserne gjennom hele døgnet.',
     clock: { time: at(6), drag: ['hour', 'minute'], snapMinutes: 5 },
     panel: dayPanel,
     label: (time) => capitalize(spoken(mod(Math.round(time), 1440))),
@@ -132,7 +112,7 @@ function setFromDigital(rng) {
     start: at(startHour),
     target: time,
     digital: time,
-    clock: { drag: ['hour', 'minute'], snapMinutes: 5 },
+    clock: { drag: ['hour', 'minute'], hourStep: true, snapMinutes: 5 },
     explain: `${d24(time)} er ${spoken(time)}. Trekk fra 12: timeviseren skal stå ved ${Math.floor(time / 60) - 12}.`,
   };
 }
@@ -149,7 +129,30 @@ function wordsToDigital(rng) {
   };
 }
 
+// 6 og 7. Tast 24-timerstid selv, først fra analog klokke, så fra ord.
+function dialFromClock(rng) {
+  const time = at(pick(rng, [...PM_HOURS, 8, 9, 10]), pick(rng, MINUTES));
+  return dialQuestion({
+    prompt: 'Tast digital tid.',
+    time,
+    hours24: true,
+    dayTime: time,
+    explain: `Klokka er ${spoken(time)}. Digitalt: ${d24(time)}.${time >= 780 ? ' Etter 12 på dagen legger vi til 12.' : ''}`,
+  });
+}
+
+function dialFromWords(rng) {
+  const time = at(pick(rng, PM_HOURS), pick(rng, [15, 30, 45, 25, 35, 50]));
+  return dialQuestion({
+    prompt: `Tast ${spoken(time)}.`,
+    time,
+    hours24: true,
+    clock: null,
+    explain: `${capitalize(spoken(time))} er ${d24(time)}. Etter 12 på dagen legger vi til 12.`,
+  });
+}
+
 export function makeRound(rng = Math.random) {
-  return [analogToDigital(rng), digitalToAnalog(rng), digitalToWords(rng), setFromDigital(rng), wordsToDigital(rng)];
+  return [analogToDigital(rng), digitalToAnalog(rng), dialFromClock(rng), digitalToWords(rng), setFromDigital(rng), wordsToDigital(rng), dialFromWords(rng)];
 }
 

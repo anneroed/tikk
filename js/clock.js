@@ -40,6 +40,8 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
  * @param {number} options.snapMinutes      minuttene rundes til nærmeste (1, 5 …) når viseren slippes
  * @param {boolean|'hands'} options.tappable tall og visere kan trykkes på (onTap); 'hands' = bare viserne
  * @param {boolean} options.hands           vis viserne (false = tom urskive)
+ * @param {boolean} options.hourStep         timeviseren flyttes i hele timer, og minuttene hun har stilt blir stående
+ * @param {boolean} options.quarterLines     streker som deler urskiven i fire (brukes av triksene)
  * @param {boolean} options.wedge           kakestykke fra 12 til minuttviseren: hvor mye av timen som har gått
  * @param {boolean} options.minuteLabels    små minuttall (5, 10, 15 …) utenfor urskiven
  * @param {boolean} options.seconds         vis sekundviseren (tiden kan da ha desimaler: 1/60 per sekund)
@@ -52,6 +54,8 @@ export function createClock(options = {}) {
     time: 0,
     drag: [],
     snapHour: false,
+    hourStep: false,
+    quarterLines: false,
     snapMinutes: 1,
     tappable: false,
     hands: true,
@@ -71,6 +75,7 @@ export function createClock(options = {}) {
   let dragging = null;
   let animation = null;
   let runner = null;
+  let settleTo = null; // tiden viseren er på vei til å smette på plass på
   let decorKey = '';
   const id = `clock${(uid += 1)}`;
 
@@ -93,6 +98,8 @@ export function createClock(options = {}) {
   const face = svg('g', { 'data-part': 'face' });
 
   const wedge = svg('path', { class: 'clock-wedge', 'data-part': 'wedge' });
+
+  const quarterLines = svg('path', { class: 'quarter-lines', d: `M${C} 9V191M9 ${C}H191` });
 
   const minuteLabels = svg('g', { 'data-part': 'minute-labels', class: 'minute-labels' });
   for (let n = 1; n <= 12; n += 1) {
@@ -136,7 +143,7 @@ export function createClock(options = {}) {
   const cap = svg('g', { 'data-part': 'cap' }, svg('circle', { cx: C, cy: C, r: 6, class: 'clock-cap' }));
   const handsLayer = svg('g', { class: 'hands', filter: `url(#${id}-shadow)` }, hourHand, minuteHand, secondHand, cap);
 
-  root.append(defs, face, wedge, ticks, numbers, minuteLabels, handsLayer);
+  root.append(defs, face, wedge, quarterLines, ticks, numbers, minuteLabels, handsLayer);
 
   // --- Utseende: urskive, tall, visere og farger fra delene hun har valgt ---
 
@@ -252,6 +259,16 @@ export function createClock(options = {}) {
         const wide = width * 0.95;
         const shoulder = C - length * 0.3;
         node.append(svg('polygon', { points: `${C},${C + tail} ${C + wide},${shoulder} ${C},${C - length} ${C - wide},${shoulder}`, class: 'hand-body is-solid' }));
+      } else if (style === 'lyn') {
+        // Lynet knekker på midten, men spissen ligger midt på viserens linje så den kan leses nøyaktig.
+        const w = width * 0.8;
+        const middle = C - length * 0.5;
+        node.append(
+          svg('polygon', {
+            points: `${C - w * 0.6},${C + tail} ${C + w * 0.7},${C + tail} ${C + w * 0.5},${middle + 5} ${C + w * 1.3},${middle + 1} ${C},${C - length} ${C - w * 0.3},${middle - 3} ${C - w * 1.2},${middle + 2}`,
+            class: 'hand-body is-solid',
+          }),
+        );
       } else if (style === 'glod') {
         node.append(line(width * 0.9, { filter: `url(#${id}-glow)` }));
       } else {
@@ -304,6 +321,7 @@ export function createClock(options = {}) {
     decorate();
     handsLayer.style.display = config.hands ? '' : 'none';
     minuteLabels.style.display = config.minuteLabels ? '' : 'none';
+    quarterLines.style.display = config.quarterLines ? '' : 'none';
     secondHand.style.display = config.seconds ? '' : 'none';
     clearInterval(runner);
     runner = config.running
@@ -340,10 +358,14 @@ export function createClock(options = {}) {
     config.onChange?.(time);
   }
 
+  // Løftet svarer true når bevegelsen ble fullført og false når den ble avbrutt. Uten det skillet
+  // kunne en avbrutt innretting skrive en gammel tid tilbake etter at en ny var satt.
   function stopAnimation() {
     if (animation) cancelAnimationFrame(animation.frame);
-    animation?.resolve();
+    const stopped = animation;
     animation = null;
+    settleTo = null;
+    stopped?.resolve(false);
   }
 
   /**
@@ -354,7 +376,7 @@ export function createClock(options = {}) {
     stopAnimation();
     const from = time;
     const delta = direction === 'shortest' ? shortestDelta(from, target) : target - from;
-    if (delta === 0) return Promise.resolve();
+    if (delta === 0) return Promise.resolve(true);
     return new Promise((resolve) => {
       const started = performance.now();
       animation = { resolve, frame: 0 };
@@ -366,7 +388,8 @@ export function createClock(options = {}) {
         } else {
           setTime(from + delta);
           animation = null;
-          resolve();
+          settleTo = null;
+          resolve(true);
         }
       };
       animation.frame = requestAnimationFrame(frame);
@@ -438,6 +461,10 @@ export function createClock(options = {}) {
       if (delta > 30) delta -= 60;
       if (delta < -30) delta += 60;
       next = time + delta;
+    } else if (config.hourStep) {
+      const minute = mod(time, 60);
+      const hour = Math.round((angle * 2 - minute) / 60);
+      next = time + shortestDelta(time, hour * 60 + minute);
     } else {
       let delta = angle * 2 - mod(time, 720);
       if (delta > 360) delta -= 720;
@@ -455,8 +482,12 @@ export function createClock(options = {}) {
     const step = released === 'second' ? 1 / 60 : released === 'hour' && config.snapHour ? 60 : config.snapMinutes;
     // Avrundes via hele sekunder, så 1/60-steg ikke gir flyttallsstøy.
     const snapped = Math.round(Math.round(time * 60) / (step * 60)) * step;
-    animateTo(snapped, { duration: 160 }).then(() => {
+    const settled = animateTo(snapped, { duration: 160 });
+    settleTo = snapped;
+    settled.then((done) => {
+      if (!done) return;
       time = snapped;
+      settleTo = null;
       config.onRelease?.(time, released);
     });
   }
@@ -472,7 +503,8 @@ export function createClock(options = {}) {
 
   return {
     el: root,
-    getTime: () => time,
+    /** Tiden på klokka, også om viseren ikke er helt ferdig med å smette på plass. */
+    getTime: () => settleTo ?? time,
     setTime: (next) => {
       stopAnimation();
       setTime(next);
@@ -482,10 +514,10 @@ export function createClock(options = {}) {
     refresh: () => decorate(),
     /** Endrer innstillinger uten å lage ny klokke. */
     configure(next) {
+      if ('time' in next) stopAnimation();
       config = { ...config, ...next };
       applyConfig();
       if ('time' in next) {
-        stopAnimation();
         setTime(next.time);
       }
     },

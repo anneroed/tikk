@@ -30,6 +30,21 @@ export function likelyMistakes(time) {
   ];
 }
 
+/**
+ * «Tast tiden»: hun leser den analoge klokka og stiller en digital klokke selv.
+ * hours24: timene går 0–23, ellers 1–12. step: hvor mange minutter ett trykk flytter.
+ */
+export const dialQuestion = ({ prompt = 'Les klokka og tast tiden.', time, hours24 = false, step = 5, explain, clock = { time }, ...rest }) => ({
+  type: 'dial',
+  prompt,
+  clock,
+  target: time,
+  hours24,
+  step,
+  explain,
+  ...rest,
+});
+
 /** Unike gale tider som ikke ser like ut som svaret. */
 export function wrongTimes(time, candidates, count = 3) {
   const seen = new Set([mod(time, 720)]);

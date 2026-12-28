@@ -1,12 +1,14 @@
 // Nivå 8: tid i hverdagen. Regne ut tid mellom to klokkeslett, og hva klokka blir.
-// Knepet som læres: hopp til neste hele time først. Og pass på «100-fella» (1730 − 1645 = 85).
+// Trikset som læres: hopp til neste hele time først. Og pass på «100-fella» (1730 − 1645 = 85).
 import { dayPart, digital, durationText, mod } from '../time.js';
 import { digitalDisplay } from '../views/digital.js';
+import { dialQuestion } from './common.js';
 import { pick, shuffle } from './random.js';
 
 const at = (hour, minute = 0) => hour * 60 + minute;
 const d24 = (time) => digital(time, { hours24: true });
 const forward = (time) => (clock) => clock.animateTo(time, { duration: 1300, direction: 'forward', sound: true });
+const back = (time) => (clock) => clock.animateTo(time, { duration: 700 });
 const elapsedFrom = (start) => (time) => {
   const passed = Math.round(time - start);
   return passed <= 0 ? 'Start' : `Har gått: ${durationText(passed)}`;
@@ -20,53 +22,34 @@ const hundredTrap = (start, end) => {
 
 export const intro = [
   {
-    title: 'Hvor lenge er det til?',
-    text: 'Treningen starter 17:30, og nå er klokka 16:45. Hopp først til neste hele time: fra 16:45 til 17:00 er 15 minutter. Så fra 17:00 til 17:30 er 30 minutter. Til sammen: 45 minutter.',
-    clock: { time: at(16, 45), wedge: false },
+    title: 'Hopp via hel time',
+    text: 'Klokka er 16:45, og treningen starter 17:30. Hopp til 17:00 først. Så tar du resten.',
+    clock: { time: at(16, 45) },
     label: elapsedFrom(at(16, 45)),
     panel: (time) => digitalDisplay(time),
     actions: [
-      { label: 'Hopp til 17:00', run: forward(at(17)) },
-      { label: 'Hopp til 17:30', run: forward(at(17, 30)) },
-      { label: 'Start på nytt', run: (clock) => clock.animateTo(at(16, 45), { duration: 700 }) },
+      { label: 'Til 17:00', run: forward(at(17)) },
+      { label: 'Til 17:30', run: forward(at(17, 30)) },
+      { label: 'På nytt', run: back(at(16, 45)) },
     ],
   },
   {
     title: 'Pass på 100-fella',
-    text: 'Regner du 1730 − 1645 som vanlige tall, får du 85. Men svaret er 45 minutter! En time har bare 60 minutter, ikke 100. Derfor er det tryggest å hoppe via hel time.',
+    text: '1730 − 1645 blir 85, men riktig svar er <b>45 minutter</b>. En time har 60 minutter, ikke 100.',
     clock: { time: at(16, 45), highlight: ['minute'] },
-    label: () => '16:45 → 17:30 = 45 minutter',
-  },
-  {
-    title: 'Timer og minutter',
-    text: '60 minutter er 1 time. 75 minutter er 1 time og 15 minutter. 90 minutter er 1 time og 30 minutter, også kalt halvannen time. Trykk og se.',
-    clock: { time: at(15) },
-    label: elapsedFrom(at(15)),
-    actions: [
-      { label: '+15 min', run: (clock) => clock.animateTo(Math.round(clock.getTime()) + 15, { duration: 600, direction: 'forward', sound: true }) },
-      { label: '+30 min', run: (clock) => clock.animateTo(Math.round(clock.getTime()) + 30, { duration: 800, direction: 'forward', sound: true }) },
-      { label: '+1 time', run: (clock) => clock.animateTo(Math.round(clock.getTime()) + 60, { duration: 1100, direction: 'forward', sound: true }) },
-      { label: 'Nullstill', run: (clock) => clock.animateTo(at(15), { duration: 700 }) },
-    ],
+    label: () => '15 + 30 = 45 minutter',
   },
   {
     title: 'Hva blir klokka?',
-    text: 'Filmen starter 18:15 og varer 1 time og 40 minutter. Legg til timen først: 19:15. Så 40 minutter: 19:55.',
+    text: 'Filmen starter 18:15 og varer 1 time og 40 minutter. Ta timen først, så minuttene.',
     clock: { time: at(18, 15) },
     label: elapsedFrom(at(18, 15)),
     panel: (time) => digitalDisplay(time),
     actions: [
       { label: '+1 time', run: forward(at(19, 15)) },
       { label: '+40 minutter', run: forward(at(19, 55)) },
-      { label: 'Start på nytt', run: (clock) => clock.animateTo(at(18, 15), { duration: 700 }) },
+      { label: 'På nytt', run: back(at(18, 15)) },
     ],
-  },
-  {
-    title: 'Prøv selv',
-    text: 'Leksene starter 17:15. Dra minuttviseren fremover og se hvor lang tid som har gått. Hvor langt må du dra for 1 time og 10 minutter?',
-    clock: { time: at(17, 15), drag: ['minute'], snapMinutes: 5 },
-    label: elapsedFrom(at(17, 15)),
-    panel: (time) => digitalDisplay(time),
   },
 ];
 
@@ -161,7 +144,7 @@ function addDuration(rng) {
       hint: 'Dra minuttviseren fremover',
       start,
       target: end,
-      clock: { drag: ['hour', 'minute'], snapMinutes: 5 },
+      clock: { drag: ['hour', 'minute'], hourStep: true, snapMinutes: 5 },
       explain,
     };
   }
@@ -209,7 +192,21 @@ function subtract(rng) {
   };
 }
 
+// Still vekkerklokka: regn bakover og tast svaret selv.
+function dialAlarm(rng) {
+  const leave = at(pick(rng, [7, 8]), pick(rng, [0, 10, 15, 30, 40]));
+  const minutes = pick(rng, [30, 40, 45, 50]);
+  const time = leave - minutes;
+  return dialQuestion({
+    prompt: `Du må dra ${d24(leave)} og trenger ${minutes} minutter på å bli klar. Still vekkerklokka.`,
+    time,
+    hours24: true,
+    clock: null,
+    explain: `Regn bakover: ${d24(leave)} − ${minutes} minutter = ${d24(time)}.`,
+  });
+}
+
 export function makeRound(rng = Math.random) {
-  return [untilSameHour(rng), untilCrossHour(rng), addDuration(rng), durationBetween(rng), subtract(rng)];
+  return [untilSameHour(rng), untilCrossHour(rng), addDuration(rng), dialAlarm(rng), durationBetween(rng), subtract(rng)];
 }
 

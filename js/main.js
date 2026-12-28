@@ -7,6 +7,8 @@ import { homeView } from './views/home.js';
 import { installView } from './views/install.js';
 import { levelView } from './views/level.js';
 import { practiceView, roundView } from './views/round.js';
+import { arcadeView, gameView } from './views/arcade.js';
+import { tricksView } from './views/tricks.js';
 import { practiceRoomView } from './views/practice-room.js';
 import { settingsView } from './views/settings.js';
 import { collectionView } from './views/collection.js';
@@ -18,6 +20,9 @@ const routes = [
   { path: '/niva/:n/oppgaver', view: roundView, parent: '/' },
   { path: '/innstillinger', view: settingsView, parent: '/' },
   { path: '/samling', view: collectionView, parent: '/' },
+  { path: '/spill', view: arcadeView, parent: '/' },
+  { path: '/spill/:id', view: gameView, parent: '/spill' },
+  { path: '/triks', view: tricksView, parent: '/' },
   { path: '/ovingsrom', view: practiceRoomView, parent: '/' },
   { path: '/ov/:levels', view: practiceView, parent: '/ovingsrom' },
   { path: '/verksted', view: workshopView, parent: '/' },

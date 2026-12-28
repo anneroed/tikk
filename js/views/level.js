@@ -1,10 +1,11 @@
 // Interaktiv forklaring for et nivå: noen få kort, samme klokke hele veien.
 import { createClock } from '../clock.js';
+import { bossFor } from '../bosses.js';
 import { levelByNumber, isBuilt } from '../levels/index.js';
 import { navigate } from '../router.js';
 import { isLevelOpen, levelProgress } from '../store.js';
 import { play } from '../sound.js';
-import { backButton, h, icon } from '../ui.js';
+import { backButton, h } from '../ui.js';
 
 export function levelView({ params, onCleanup }) {
   const level = levelByNumber(params.n);
@@ -21,9 +22,8 @@ export function levelView({ params, onCleanup }) {
   const title = h('h1', { class: 'step-title' });
   const text = h('p', { class: 'step-text' });
   const label = h('p', { class: 'clock-label', 'aria-live': 'polite' });
-  const hint = h('p', { class: 'clock-hint' });
   const panel = h('div', { class: 'step-panel' });
-  const extra = h('div', { class: 'step-extra' });
+  const extra = h('div', { class: 'step-extra is-chips' });
   const dots = h('div', { class: 'step-dots' }, steps.map(() => h('span')));
   const prev = h('button', { class: 'button button-ghost', type: 'button', onclick: () => show(index - 1) }, 'Forrige');
   const next = h('button', { class: 'button', type: 'button', onclick: () => (index < steps.length - 1 ? show(index + 1) : startTasks()) });
@@ -47,6 +47,7 @@ export function levelView({ params, onCleanup }) {
       snapMinutes: 1,
       hands: true,
       wedge: false,
+      quarterLines: false,
       minuteLabels: false,
       seconds: false,
       running: false,
@@ -72,20 +73,17 @@ export function levelView({ params, onCleanup }) {
     label.textContent = step.label ? step.label(clock.getTime()) : '';
     label.hidden = !step.label && !step.onTap;
     if (step.onTap) label.textContent = step.tapPrompt ?? '';
+    main.classList.toggle('has-panel', Boolean(step.panel));
     panel.replaceChildren(...(step.panel ? [step.panel(clock.getTime())] : []));
-    hint.textContent = step.hint ?? '';
-    hint.hidden = !step.hint;
 
-    // Knapper som flytter klokka: én avspillingsknapp (action) eller flere små valg (actions).
+    // Knapper som flytter klokka.
     extra.replaceChildren();
-    const actions = step.actions ?? (step.action ? [{ ...step.action, play: true }] : []);
-    extra.className = `step-extra ${actions.length > 1 ? 'is-chips' : ''}`;
-    for (const action of actions) {
+    for (const action of step.actions ?? []) {
       extra.append(
         h(
           'button',
           {
-            class: actions.length > 1 ? 'chip' : 'button button-soft',
+            class: 'chip',
             type: 'button',
             onclick: async (event) => {
               const button = event.currentTarget;
@@ -95,15 +93,26 @@ export function levelView({ params, onCleanup }) {
               button.disabled = false;
             },
           },
-          action.play ? icon('play') : null,
           action.label,
         ),
       );
     }
 
     prev.hidden = index === 0;
-    next.textContent = index === steps.length - 1 ? 'Start oppgaver' : 'Neste';
+    next.textContent = index === steps.length - 1 ? `Møt ${bossFor(level.n).name}` : 'Neste';
   }
+
+  const main = h(
+    'main',
+    { class: 'content level-content' },
+    h('div', { class: 'level-kicker' }, h('span', {}, `Nivå ${level.n} · ${level.title}`), counter),
+    dots,
+    h('div', { class: 'clock-stage' }, clock.el),
+    label,
+    panel,
+    h('section', { class: 'step-card' }, title, text, extra),
+    h('div', { class: 'step-nav' }, prev, next),
+  );
 
   const done = levelProgress(level.n).rounds > 0;
   const page = h(
@@ -113,20 +122,9 @@ export function levelView({ params, onCleanup }) {
       'header',
       { class: 'topbar' },
       backButton('Hjem'),
-      done ? h('button', { class: 'link-button', type: 'button', onclick: startTasks }, 'Rett til oppgaver') : null,
+      done ? h('button', { class: 'link-button', type: 'button', onclick: startTasks }, 'Rett til duellen') : null,
     ),
-    h(
-      'main',
-      { class: 'content level-content' },
-      h('div', { class: 'level-kicker' }, h('span', {}, `Nivå ${level.n} · ${level.title}`), counter),
-      dots,
-      h('div', { class: 'clock-stage' }, clock.el),
-      label,
-      panel,
-      hint,
-      h('section', { class: 'step-card' }, title, text, extra),
-      h('div', { class: 'step-nav' }, prev, next),
-    ),
+    main,
   );
 
   show(0);

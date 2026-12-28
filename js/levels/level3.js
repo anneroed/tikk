@@ -2,7 +2,7 @@
 // Her brukes bare «4:20»-skrivemåten og «minutter over». Kvart og halv kommer i nivå 4.
 import { atHour, capitalize, hourOf, minuteOf } from '../time.js';
 import { HOUR, MINUTE } from '../ui.js';
-import { randomHour, short, timeChoice, wrongTimes } from './common.js';
+import { dialQuestion, randomHour, short, timeChoice, wrongTimes } from './common.js';
 import { pick, shuffle } from './random.js';
 
 /** «5 + 5 + 5 = 15» for de første tallene, så det er lett å se at det er femmere som legges sammen. */
@@ -17,51 +17,28 @@ const minutesText = (time) => {
   const number = Math.floor(minute / 5);
   const rest = minute % 5;
   if (rest === 0) return `Peker på ${number}: ${countFives(number)} minutter`;
-  return `${minute} minutter`;
+  return number ? `${number * 5} + ${rest} = ${minute} minutter` : `${minute} minutter`;
 };
 
 export const intro = [
   {
-    title: 'Minuttviseren teller minutter',
-    text: `En time har 60 minutter. ${capitalize(MINUTE)} bruker én time på en runde, og flytter seg én liten strek hvert minutt.`,
-    clock: { time: atHour(3), highlight: ['minute', 'ticks'] },
-  },
-  {
-    title: 'Fra ett tall til det neste',
-    text: 'Se på strekene mellom 12 og 1. Det er 5 små streker, og hver strek er ett minutt. Når minuttviseren går fra 12 til 1, har det altså gått <b>5 minutter</b>.',
-    clock: { time: atHour(3, 5), wedge: true, highlight: ['minute', 'ticks', 'num:12', 'num:1'] },
-    label: () => 'Fra 12 til 1: 5 minutter',
-  },
-  {
     title: 'Tell i femmere',
-    text: 'For hvert nytt tall kommer det 5 minutter til. Trykk på knappene og tell sammen med klokka: 5, 10, 15, 20 …',
+    text: 'Fra ett tall til det neste er det 5 minutter. Trykk og tell med: 5, 10, 15 …',
     clock: { time: atHour(3, 5), wedge: true, minuteLabels: true },
     label: minutesText,
     actions: [1, 2, 3, 4, 6].map((n) => ({ label: `Til ${n}`, run: goTo(atHour(3, n * 5)) })),
   },
   {
-    title: 'Prøv selv',
-    text: `Dra ${MINUTE} rundt og se hvor mange minutter den viser. Tallene utenfor urskiven hjelper deg i starten.`,
-    clock: { time: atHour(3), drag: ['minute'], snapMinutes: 5, minuteLabels: true },
-    label: minutesText,
-  },
-  {
-    title: 'Uten hjelpetall',
-    text: 'På en vanlig klokke står ikke minuttene skrevet. Da ganger du tallet med 5 i hodet. Prøv igjen, nå uten hjelp.',
-    clock: { time: atHour(3, 20), drag: ['minute'], snapMinutes: 5 },
-    label: minutesText,
-  },
-  {
     title: 'Mellom tallene',
-    text: 'Står viseren mellom to tall, teller du strekene. Her står den 2 streker etter 3: 15 + 2 = 17 minutter.',
-    clock: { time: atHour(3, 17), highlight: ['minute', 'ticks', 'num:3'] },
-    label: () => '15 + 2 = 17 minutter',
+    text: `Tell femmere til tallet, og så strekene etter det. Dra ${MINUTE} og se.`,
+    clock: { time: atHour(3, 17), drag: ['minute'] },
+    label: minutesText,
   },
   {
     title: 'Slik skriver vi det',
-    text: `Timer og minutter skrives med kolon mellom: først timen, så minuttene. Her har ${HOUR} passert 3, og ${MINUTE} viser 17 minutter.`,
-    clock: { time: atHour(3, 17), highlight: ['hour', 'minute'] },
-    label: () => '3:17',
+    text: 'Først timen, så kolon, så minuttene. Dra og se tallene følge med.',
+    clock: { time: atHour(3, 20), drag: ['minute'], snapMinutes: 5 },
+    label: (time) => short(Math.round(time)),
   },
 ];
 
@@ -138,11 +115,22 @@ function setTime(rng) {
     hint: 'Begge viserne kan dras',
     start,
     target,
-    clock: { drag: ['hour', 'minute'], snapMinutes: 5 },
+    clock: { drag: ['hour', 'minute'], hourStep: true, snapMinutes: 5 },
     explain: `${capitalize(MINUTE)} på ${minute / 5} (${minute} minutter), og ${HOUR} har passert ${hourOf(target)}.`,
   };
 }
 
+// 6. Les analogt, tast digitalt.
+function dialTime(rng) {
+  const hour = randomHour(rng);
+  const minute = pick(rng, [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
+  const time = atHour(hour, minute);
+  return dialQuestion({
+    time,
+    explain: `${capitalize(HOUR)} har passert ${hour}, og ${MINUTE} peker på ${minute / 5}: ${minute / 5} × 5 = ${minute}. Digitalt: ${short(time)}.`,
+  });
+}
+
 export function makeRound(rng = Math.random) {
-  return [minutesOnNumber(rng), setMinutes(rng), readTime(rng), readOddMinutes(rng), setTime(rng)];
+  return [minutesOnNumber(rng), setMinutes(rng), readTime(rng), dialTime(rng), readOddMinutes(rng), setTime(rng)];
 }

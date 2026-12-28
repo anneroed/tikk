@@ -1,7 +1,7 @@
 // Nivå 5: over og på, i femmere. Fem over, ti på, fem på halv, ti over halv …
 import { atHour, capitalize, hourOf, hourWord, minuteOf, nextHour, timePhrase } from '../time.js';
 import { MINUTE } from '../ui.js';
-import { likelyMistakes, randomHour, readout, short, timeChoice, whichIsWrong, wrongTimes } from './common.js';
+import { dialQuestion, likelyMistakes, randomHour, readout, short, timeChoice, whichIsWrong, wrongTimes } from './common.js';
 import { pick, shuffle } from './random.js';
 
 const phrase = (time) => capitalize(timePhrase(time));
@@ -9,51 +9,32 @@ const goTo = (time) => (clock) => clock.animateTo(time, { duration: 900, sound: 
 
 export const intro = [
   {
-    title: 'Fem og ti over',
-    text: 'I starten av timen teller vi minuttene <b>over</b> timen vi er i. 2:05 er fem over to, og 2:10 er ti over to.',
-    clock: { time: atHour(2, 5), wedge: true, highlight: ['minute', 'num:1', 'num:2'] },
+    title: 'Over og på',
+    text: 'Først i timen teller vi <b>over</b>: fem over to. Mot slutten teller vi det som er igjen: fem <b>på</b> tre.',
+    clock: { time: atHour(2, 5), wedge: true },
     label: readout,
     actions: [
       { label: 'Fem over', run: goTo(atHour(2, 5)) },
       { label: 'Ti over', run: goTo(atHour(2, 10)) },
-      { label: 'Kvart over', run: goTo(atHour(2, 15)) },
-    ],
-  },
-  {
-    title: 'Fem og ti på',
-    text: 'Mot slutten av timen teller vi hvor mye som er igjen <b>på</b> neste time. 2:50 er ti på tre, og 2:55 er fem på tre.',
-    clock: { time: atHour(2, 50), wedge: true, highlight: ['minute', 'num:10', 'num:11'] },
-    label: readout,
-    actions: [
-      { label: 'Kvart på', run: goTo(atHour(2, 45)) },
       { label: 'Ti på', run: goTo(atHour(2, 50)) },
       { label: 'Fem på', run: goTo(atHour(2, 55)) },
     ],
   },
   {
     title: 'Rundt halv',
-    text: 'Rundt 6-tallet teller vi fra halv. 2:25 er <b>fem på halv tre</b>, og 2:35 er <b>fem over halv tre</b>. Begge bruker neste time, akkurat som halv.',
-    clock: { time: atHour(2, 25), wedge: true, highlight: ['minute', 'num:5', 'num:6', 'num:7'] },
-    label: readout,
-    actions: [
-      { label: 'Fem på halv', run: goTo(atHour(2, 25)) },
-      { label: 'Halv', run: goTo(atHour(2, 30)) },
-      { label: 'Fem over halv', run: goTo(atHour(2, 35)) },
-    ],
-  },
-  {
-    title: 'Ti på og ti over halv',
-    text: '2:20 er <b>ti på halv tre</b>, og 2:40 er <b>ti over halv tre</b>. Mange sier også «tjue over to» og «tjue på tre». Det er også riktig.',
-    clock: { time: atHour(2, 20), wedge: true, highlight: ['minute', 'num:4', 'num:6', 'num:8'] },
+    text: 'Nær 6-tallet teller vi fra halv. Rett før er <b>på halv</b>, rett etter er <b>over halv</b>.',
+    clock: { time: atHour(2, 25), wedge: true, highlight: ['minute', 'num:6'] },
     label: readout,
     actions: [
       { label: 'Ti på halv', run: goTo(atHour(2, 20)) },
+      { label: 'Fem på halv', run: goTo(atHour(2, 25)) },
+      { label: 'Fem over halv', run: goTo(atHour(2, 35)) },
       { label: 'Ti over halv', run: goTo(atHour(2, 40)) },
     ],
   },
   {
-    title: 'Hele kartet',
-    text: `Dra ${MINUTE} rundt. Første kvarter: <b>over</b> timen du er i. Rundt halv og siste kvarter: <b>neste</b> time.`,
+    title: 'Prøv selv',
+    text: `Dra ${MINUTE} rundt og les. Noen sier «tjue over to» for «ti på halv tre». Begge er riktige.`,
     clock: { time: atHour(2), drag: ['minute'], snapMinutes: 5, wedge: true },
     label: readout,
   },
@@ -110,7 +91,7 @@ function setFive(rng) {
     hint: 'Begge viserne kan dras',
     start: atHour(pick(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((h) => Math.abs(h - hour) > 2))),
     target,
-    clock: { drag: ['hour', 'minute'], snapMinutes: 5 },
+    clock: { drag: ['hour', 'minute'], hourStep: true, snapMinutes: 5 },
     explain: explainFor(target),
   };
 }
@@ -129,8 +110,13 @@ function spotTheWrong(rng) {
   });
 }
 
-/** Fra lett til vanskeligere: over, på, rundt halv, koble, og til slutt still eller finn feilen. */
+/** Ord → digital: «fem på halv tre» tastes som 2:25. */
+function dialWords(rng) {
+  const time = atHour(randomHour(rng), pick(rng, FIVES));
+  return dialQuestion({ prompt: `Tast ${timePhrase(time)} på den digitale klokka.`, time, clock: null, explain: explainFor(time) });
+}
+
+/** Fra lett til vanskeligere: over, på, still, rundt halv, koble, tast og til slutt finn feilen. */
 export function makeRound(rng = Math.random) {
-  const last = rng() < 0.5 ? setFive(rng) : spotTheWrong(rng);
-  return [read(rng, [5, 10]), read(rng, [50, 55]), read(rng, [20, 25, 35, 40]), match(rng), last];
+  return [read(rng, [5, 10]), read(rng, [50, 55]), setFive(rng), read(rng, [20, 25, 35, 40]), match(rng), dialWords(rng), spotTheWrong(rng)];
 }

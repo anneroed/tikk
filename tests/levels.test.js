@@ -6,11 +6,11 @@ import { minuteOf, mod, sameClockTime, secondOf, timePhrase } from '../js/time.j
 
 const built = LEVELS.filter((level) => level.content);
 
-test('hver runde har 5 gyldige spørsmål med nøyaktig ett riktig svar', () => {
+test('hver runde har minst 5 gyldige spørsmål med nøyaktig ett riktig svar', () => {
   for (const level of built) {
     for (let seed = 1; seed <= 200; seed += 1) {
       const round = level.content.makeRound(seeded(seed));
-      assert.equal(round.length, 5, `nivå ${level.n}`);
+      assert.ok(round.length >= 5, `nivå ${level.n}`);
       for (const question of round) {
         assert.ok(question.prompt && question.explain, `nivå ${level.n}: mangler tekst`);
         if (question.type === 'choice') {
@@ -33,6 +33,10 @@ test('hver runde har 5 gyldige spørsmål med nøyaktig ett riktig svar', () => 
           const { accept } = question;
           if (accept.kind === 'num') assert.ok(accept.n >= 1 && accept.n <= 12, `${question.prompt} → ${accept.n}`);
           else assert.ok(['hour', 'minute', 'second'].includes(accept.hand));
+        } else if (question.type === 'dial') {
+          // Svaret må kunne tastes med stegene klokka har.
+          assert.equal(minuteOf(question.target) % question.step, 0, question.prompt);
+          assert.ok(question.target >= 0 && question.target < 1440, question.prompt);
         } else {
           assert.fail(`ukjent type ${question.type}`);
         }
@@ -41,8 +45,17 @@ test('hver runde har 5 gyldige spørsmål med nøyaktig ett riktig svar', () => 
   }
 });
 
-test('forklaringene har minst tre kort', () => {
-  for (const level of built) assert.ok(level.content.intro.length >= 3);
+test('forklaringene er korte: høyst tre kort per nivå, og høyst tre linjer tekst per kort', () => {
+  for (const level of built) {
+    const { intro } = level.content;
+    assert.ok(intro.length >= 2 && intro.length <= 3, `nivå ${level.n} har ${intro.length} kort`);
+    for (const step of intro) {
+      const text = step.text.replace(/<[^>]+>/g, '');
+      assert.ok(text.length <= 125, `nivå ${level.n} «${step.title}»: ${text.length} tegn`);
+      // Hvert kort har noe å gjøre eller se, ikke bare tekst.
+      assert.ok(step.clock, step.title);
+    }
+  }
 });
 
 test('nivå 1 bruker ikke kvart eller halv, og forklarer viserne før de brukes', async () => {
@@ -55,11 +68,11 @@ test('nivå 1 bruker ikke kvart eller halv, og forklarer viserne før de brukes'
   }
   // Viserne skal ha fått navn før noe kort ber henne gjøre noe med dem.
   const titles = level1.intro.map((step) => step.title);
-  const named = titles.indexOf('Tre visere');
+  const named = titles.indexOf('Hvem er hvem?');
   for (const [index, step] of level1.intro.entries()) {
     if (/(time|minutt|sekund)viseren/i.test(step.text)) assert.ok(index >= named, `«${step.title}» nevner en viser før de er forklart`);
   }
-  assert.ok(titles.indexOf('Med klokka') < titles.indexOf('Fire faste punkter'));
+  assert.ok(named >= 0 && named < titles.indexOf('Med klokka'));
 });
 
 test('«hvilken er feil?» har nøyaktig én klokke der teksten ikke stemmer', async () => {

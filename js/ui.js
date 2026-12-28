@@ -16,6 +16,12 @@ export function h(tag, props = {}, ...children) {
 const ICONS = {
   back: 'M15 5l-7 7 7 7',
   forward: 'M9 5l7 7-7 7',
+  up: 'M5 15l7-7 7 7',
+  down: 'M5 9l7 7 7-7',
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2.1h5.2c0-.9.3-1.6.9-2.1A6 6 0 0 0 12 3z',
+  star: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z',
+  bolt: 'M13 3L5 13.500h6L10 21l8-10.500h-6z',
+  cards: 'M4 7h9v13H4zM9 4h9v13',
   close: 'M6 6l12 12M18 6L6 18',
   lock: 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z',
   check: 'M5 12.5l4.5 4.5L19 7',
@@ -91,3 +97,11 @@ export function confirmDialog({ title, text, confirm = 'OK', cancel = 'Avbryt' }
 export const HOUR = '<b class="t-hour">timeviseren</b>';
 export const MINUTE = '<b class="t-minute">minuttviseren</b>';
 export const SECOND = '<b class="t-second">sekundviseren</b>';
+
+/** Tre stjerner, der de n første er fylt. */
+export const starRow = (n) =>
+  h('span', { class: 'stars', role: 'img', 'aria-label': `${n} av 3 stjerner` }, [1, 2, 3].map((i) => {
+    const star = icon('star');
+    if (i <= n) star.classList.add('is-on');
+    return star;
+  }));

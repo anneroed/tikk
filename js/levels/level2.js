@@ -1,5 +1,5 @@
 // Nivå 2: timeviseren og hele timer.
-import { atHour, capitalize, hourOf, hourWord, minuteOf, mod, nextHour } from '../time.js';
+import { atHour, capitalize, hourOf, hourWord, mod, nextHour } from '../time.js';
 import { HOUR, MINUTE } from '../ui.js';
 import { pick, shuffle } from './random.js';
 
@@ -15,33 +15,16 @@ function describeHour(time) {
 
 export const intro = [
   {
-    title: 'Timeviseren viser timen',
-    text: `Når ${MINUTE} står rett opp på 12, er klokka et helt antall timer. Da leser du bare tallet ${HOUR} peker på.`,
-    clock: { time: atHour(3), highlight: ['hour', 'num:3'] },
-    label: () => 'Klokka er tre',
-  },
-  {
-    title: 'Prøv selv',
-    text: `Dra ${HOUR} til et nytt tall. Legg merke til at ${MINUTE} også går rundt mens du drar: på en ekte klokke henger de sammen.`,
+    title: 'Hel time',
+    text: `Når ${MINUTE} står på 12, er det en hel time. ${capitalize(HOUR)} viser hvilken. Dra den til et nytt tall!`,
     clock: { time: atHour(3), drag: ['hour'], snapHour: true },
     label: describeHour,
   },
   {
-    title: 'Én runde er én time',
-    text: `${capitalize(MINUTE)} bruker nøyaktig én time på en hel runde. Dra den rundt én gang og se ${HOUR} gå fra 3 til 4.`,
-    clock: { time: atHour(3), drag: ['minute'] },
-    label: (time) => {
-      const passed = Math.floor(Math.round(time - atHour(3)) / 60);
-      if (passed >= 1) return passed === 1 ? 'En hel runde! Nå er klokka fire.' : `${passed} runder: klokka er ${hourWord(hourOf(time))}`;
-      if (passed < 0) return 'Andre veien går klokka bakover';
-      return `${minuteOf(time)} av 60 minutter`;
-    },
-  },
-  {
     title: 'Mellom to tall',
-    text: `Står ${HOUR} mellom to tall, har timen begynt, men neste time har ikke kommet ennå. Her er klokka litt over fire, ikke fem. Det er alltid tallet den har passert som gjelder.`,
-    clock: { time: atHour(4, 25), highlight: ['hour', 'num:4', 'num:5'] },
-    label: () => 'Litt over fire',
+    text: `Da gjelder tallet ${HOUR} har <b>passert</b>. Dra ${MINUTE} rundt, og se den korte krype mot neste tall.`,
+    clock: { time: atHour(4, 25), drag: ['minute'] },
+    label: describeHour,
   },
 ];
 

@@ -33,7 +33,7 @@ export function collectionView() {
       h('strong', {}, `${owned} av ${PARTS.length}`),
       h('div', { class: 'collection-bar' }, h('span', { style: `width: ${(owned / PARTS.length) * 100}%` })),
     ),
-    h('p', { class: 'muted small' }, 'Fullfør nivåer for de beste delene. Pakker får du etter runder med minst 3 riktige, og noen sjeldne deler får du for innsats.'),
+    h('p', { class: 'muted small' }, 'Fullfør nivåer for de beste delene. Pakker får du etter dueller, og noen sjeldne deler vinner du i spillhallen eller for innsats.'),
     CATEGORIES.map((category) => {
       const parts = PARTS.filter((part) => part.category === category.id);
       const have = parts.filter((part) => isOwned(part.id)).length;

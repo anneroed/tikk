@@ -2,60 +2,37 @@
 // Kakestykket på klokka viser hvor mye av timen som har gått.
 import { atHour, capitalize, hourOf, hourWord, minuteOf, nextHour, timePhrase } from '../time.js';
 import { HOUR, MINUTE } from '../ui.js';
-import { randomHour, readout, short, timeChoice, whichIsWrong, wrongTimes } from './common.js';
+import { dialQuestion, randomHour, readout, short, timeChoice, whichIsWrong, wrongTimes } from './common.js';
 import { pick, shuffle } from './random.js';
 
 const phrase = (time) => capitalize(timePhrase(time));
 const goTo = (time) => (clock) => clock.animateTo(time, { duration: 1100, sound: true });
 
-const QUARTER_NAMES = { 0: 'Hel time: 0 minutter', 15: '15 minutter = ett kvarter', 30: '30 minutter = to kvarter', 45: '45 minutter = tre kvarter' };
-
 export const intro = [
   {
-    title: 'Klokka i fire deler',
-    text: 'Del urskiven i fire like store stykker, som en pizza. Hvert stykke er 15 minutter. Et slikt stykke kalles <b>et kvarter</b>. Trykk på knappene og se.',
-    clock: { time: atHour(2, 15), wedge: true, highlight: ['quarters', 'minute'] },
-    label: (time) => QUARTER_NAMES[minuteOf(Math.round(time))] ?? `${minuteOf(Math.round(time))} minutter`,
+    title: 'Kvart over og kvart på',
+    text: 'Del klokka i fire. Ett stykke er <b>et kvarter</b>, 15 minutter. Ett stykke gått: kvart <b>over</b>. Ett stykke igjen: kvart <b>på</b>.',
+    clock: { time: atHour(2, 15), wedge: true, quarterLines: true },
+    label: readout,
     actions: [
-      { label: 'Ett kvarter', run: goTo(atHour(2, 15)) },
-      { label: 'To kvarter', run: goTo(atHour(2, 30)) },
-      { label: 'Tre kvarter', run: goTo(atHour(2, 45)) },
-      { label: 'Hel time', run: goTo(atHour(3)) },
+      { label: 'Kvart over', run: goTo(atHour(2, 15)) },
+      { label: 'Kvart på', run: goTo(atHour(2, 45)) },
     ],
   },
   {
-    title: 'Kvart over',
-    text: `Når ${MINUTE} har gått ett kvarter og står på 3, sier vi <b>kvart over</b>. Klokka har gått et kvarter over to, så den er <b>kvart over to</b>.`,
-    clock: { time: atHour(2, 15), wedge: true, highlight: ['minute', 'num:3', 'hour'] },
-    label: () => 'Kvart over to · 2:15',
-  },
-  {
-    title: 'Halv: les dette nøye',
-    text: `På norsk sier vi <b>halv tre</b> når klokka er 2:30. Det betyr <i>halvveis til tre</i>. Vi ser altså fremover mot neste time, ikke bakover. ${capitalize(HOUR)} står midt mellom 2 og 3.`,
-    clock: { time: atHour(2, 30), wedge: true, highlight: ['hour', 'num:2', 'num:3'] },
-    label: () => 'Halv tre · 2:30',
-  },
-  {
-    title: 'Trikset for halv',
-    text: `Se hvilket tall ${HOUR} er <b>på vei mot</b>. Det tallet er det du sier etter «halv». Prøv knappene.`,
-    clock: { time: atHour(1, 30), wedge: true, highlight: ['hour'] },
+    title: 'Halv tre er 2:30',
+    text: `Halv tre betyr <b>halvveis til tre</b>. Se hvilket tall ${HOUR} er på vei mot.`,
+    clock: { time: atHour(2, 30), wedge: true, highlight: ['hour'] },
     label: readout,
     actions: [
       { label: '1:30', run: goTo(atHour(1, 30)) },
       { label: '2:30', run: goTo(atHour(2, 30)) },
       { label: '6:30', run: goTo(atHour(6, 30)) },
-      { label: '11:30', run: goTo(atHour(11, 30)) },
     ],
   },
   {
-    title: 'Kvart på',
-    text: `Når ${MINUTE} står på 9, er det bare ett kvarter igjen til neste hele time. Da sier vi <b>kvart på</b>. 2:45 er kvart på tre, fordi det er et kvarter igjen til tre.`,
-    clock: { time: atHour(2, 45), wedge: true, highlight: ['minute', 'num:9', 'num:3'] },
-    label: () => 'Kvart på tre · 2:45',
-  },
-  {
-    title: 'Prøv alle fire',
-    text: `Dra ${MINUTE} rundt. På 3: kvart over. På 6: halv. På 9: kvart på. Husk at halv og kvart på bruker <b>neste</b> time.`,
+    title: 'Prøv selv',
+    text: `Dra ${MINUTE} rundt. Halv og kvart på bruker alltid <b>neste</b> time.`,
     clock: { time: atHour(2), drag: ['minute'], snapMinutes: 15, wedge: true },
     label: readout,
   },
@@ -86,7 +63,7 @@ function readQuarter(rng, minute) {
     time,
     wrong: wrongTimes(time, mistakesFor(time)),
     format: phrase,
-    clock: { time, wedge: true },
+    clock: { time },
     explain: explainFor(time),
   });
 }
@@ -109,7 +86,7 @@ function match(rng) {
     time,
     wrong: wrongTimes(time, mistakesFor(time)),
     format: phrase,
-    clock: { time, wedge: true },
+    clock: { time },
     explain: explainFor(time),
   });
 }
@@ -124,7 +101,7 @@ function setQuarter(rng) {
     hint: 'Begge viserne kan dras',
     start: atHour(pick(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((h) => Math.abs(h - hour) > 2))),
     target,
-    clock: { drag: ['hour', 'minute'], snapMinutes: 15, wedge: true },
+    clock: { drag: ['hour', 'minute'], hourStep: true, snapMinutes: 15 },
     explain: explainFor(target),
   };
 }
@@ -143,8 +120,13 @@ function spotTheWrong(rng) {
   });
 }
 
-/** Fra lett til vanskeligere: kvart over, halv, kvart på, koble, og til slutt still eller finn feilen. */
+/** Ord → digital: «halv tre» tastes som 2:30. */
+function dialWords(rng) {
+  const time = atHour(randomHour(rng), pick(rng, [15, 30, 30, 45]));
+  return dialQuestion({ prompt: `Tast ${timePhrase(time)} på den digitale klokka.`, time, step: 15, clock: null, explain: explainFor(time) });
+}
+
+/** Fra lett til vanskeligere: kvart over, halv, kvart på, still, koble, tast og til slutt finn feilen. */
 export function makeRound(rng = Math.random) {
-  const last = rng() < 0.5 ? setQuarter(rng) : spotTheWrong(rng);
-  return [readQuarter(rng, 15), readQuarter(rng, 30), readQuarter(rng, 45), match(rng), last];
+  return [readQuarter(rng, 15), readQuarter(rng, 30), setQuarter(rng), readQuarter(rng, 45), match(rng), dialWords(rng), spotTheWrong(rng)];
 }

@@ -1,5 +1,6 @@
 // Øvingsrom: blandede oppgaver fra flere nivåer.
 // Nivåer hun bommer mest på, kommer oftere, så øvingen treffer der det trengs.
+import { questionKey } from '../game.js';
 import { levelByNumber } from './index.js';
 import { shuffle } from './random.js';
 
@@ -22,8 +23,6 @@ function weightedPick(rng, items, weight) {
   return items[items.length - 1];
 }
 
-const keyOf = (q) => `${q.prompt}|${q.clock?.time ?? ''}|${q.target ?? ''}|${q.digital ?? ''}`;
-
 /** Lager en øvingsrunde. Hvert spørsmål får med seg nivået det kommer fra (level). */
 export function makePractice(levelNumbers, { count = PRACTICE_LENGTH, skills = {}, rng = Math.random } = {}) {
   const pools = new Map(levelNumbers.map((n) => [n, []]));
@@ -33,7 +32,7 @@ export function makePractice(levelNumbers, { count = PRACTICE_LENGTH, skills = {
     const n = weightedPick(rng, levelNumbers, (level) => practiceWeight(skills[level]));
     if (!pools.get(n).length) pools.set(n, shuffle(rng, levelByNumber(n).content.makeRound(rng)));
     const question = pools.get(n).pop();
-    const key = keyOf(question);
+    const key = questionKey(question);
     if (seen.has(key)) continue;
     seen.add(key);
     picked.push({ ...question, level: n });

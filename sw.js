@@ -1,5 +1,5 @@
 // Øk VERSION ved hver publisering, ellers får ikke installerte apper den nye koden.
-const VERSION = '9';
+const VERSION = '10';
 const CACHE = `tikk-${VERSION}`;
 
 const PRECACHE = [
@@ -38,6 +38,13 @@ const PRECACHE = [
   'js/views/collection.js',
   'js/views/workshop.js',
   'js/parts.js',
+  'js/game.js',
+  'js/bosses.js',
+  'js/tricks.js',
+  'js/views/boss.js',
+  'js/views/dial.js',
+  'js/views/arcade.js',
+  'js/views/tricks.js',
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',

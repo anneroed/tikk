@@ -1,9 +1,9 @@
 // All fremdrift ligger i localStorage under én nøkkel. Ingenting sendes noe sted.
 import { DEFAULT_DESIGN, PARTS, partById } from './parts.js';
+import { starsOf } from './game.js';
 import { todayKey } from './time.js';
 
 const KEY = 'tikk-v1';
-const PASS_SCORE = 4; // riktige av 5 for å låse opp neste nivå
 
 const fresh = () => ({
   version: 1,
@@ -15,6 +15,9 @@ const fresh = () => ({
   owned: [], // deler hun har fått (standarddelene er alltid hennes)
   pending: [], // uåpnede pakker: del-id-er som venter på å bli åpnet
   design: { ...DEFAULT_DESIGN },
+  points: 0, // samles i dueller og spillhall, gir rang
+  arcade: {}, // beste resultat per spill
+  tricksUsed: {}, // hvor mange ganger hvert triks er brukt
 });
 
 let state = load();
@@ -25,7 +28,14 @@ function load() {
     const saved = JSON.parse(localStorage.getItem(KEY));
     if (saved?.version === 1) {
       const base = fresh();
-      return { ...base, ...saved, stats: { ...base.stats, ...saved.stats }, design: { ...base.design, ...saved.design } };
+      return {
+        ...base,
+        ...saved,
+        stats: { ...base.stats, ...saved.stats },
+        design: { ...base.design, ...saved.design },
+        // Fremdrift fra før poengene kom, skal telle: 10 poeng for hvert riktige svar hun alt har gitt.
+        points: saved.points ?? (saved.stats?.correct ?? 0) * 10,
+      };
     }
   } catch {
     // Ødelagt eller blokkert lagring: start på nytt i minnet.
@@ -83,13 +93,40 @@ export function recordAnswer(correct, level = null) {
   save();
 }
 
-/** Lagrer en ferdig runde. Svarer om runden låste opp neste nivå for første gang. */
-export function recordRound(n, score) {
+/** Lagrer en duell. Seier fullfører nivået. Stjerner og seire kan aldri gå ned igjen. */
+export function recordDuel(n, { won, stars }) {
   const before = levelProgress(n);
-  const passed = before.passed || score >= PASS_SCORE;
-  state.levels[n] = { rounds: before.rounds + 1, best: Math.max(before.best, score), passed };
+  const oldStars = starsOf(before);
+  const passed = before.passed || won;
+  const next = { ...before, rounds: before.rounds + 1, passed };
+  if (passed) next.stars = Math.max(oldStars, won ? stars : 0);
+  state.levels[n] = next;
   save();
-  return { passed: score >= PASS_SCORE, newlyPassed: passed && !before.passed };
+  return { newlyPassed: passed && !before.passed, betterStars: won && stars > oldStars };
+}
+
+export const levelStars = (n) => starsOf(levelProgress(n));
+export const highestPassed = () => (state.unlockAll ? 8 : Math.max(0, ...Object.keys(state.levels).map(Number).filter((n) => state.levels[n].passed)));
+
+export function addPoints(points) {
+  state.points += points;
+  save();
+}
+
+/** Lagrer resultatet i et spill hvis det er rekord. Svarer om det var det. */
+export function recordArcade(id, value, { lowIsBest = false } = {}) {
+  const best = state.arcade[id];
+  const record = best === undefined || (lowIsBest ? value < best : value > best);
+  if (record) {
+    state.arcade = { ...state.arcade, [id]: value };
+    save();
+  }
+  return record;
+}
+
+export function recordTrick(id) {
+  state.tricksUsed = { ...state.tricksUsed, [id]: (state.tricksUsed[id] ?? 0) + 1 };
+  save();
 }
 
 /** Nivåer hun kan øve på i øvingsrommet: de hun har klart (eller alle åpne i foreldremodus). */
@@ -137,5 +174,3 @@ export function resetAll() {
   state = { ...fresh(), sound };
   save();
 }
-
-export { PASS_SCORE };

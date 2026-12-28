@@ -7,7 +7,6 @@ import { pick, shuffle } from './random.js';
 /** Tid i minutter med sekunder: 4:20 og 35 sekunder. */
 const at = (hour, minute, second) => atHour(hour, minute) + second / 60;
 const withSeconds = (time) => `${short(Math.floor(time + 1e-9))}:${String(secondOf(time)).padStart(2, '0')}`;
-const goTo = (time) => (clock) => clock.animateTo(time, { duration: 900, sound: true });
 
 const secondsText = (time) => {
   const second = secondOf(time);
@@ -17,45 +16,16 @@ const secondsText = (time) => {
 
 export const intro = [
   {
-    title: 'Den raskeste viseren',
-    text: `Et minutt har 60 sekunder. ${capitalize(SECOND)} bruker akkurat ett minutt på en hel runde. Følg med på den!`,
-    clock: { time: at(4, 20, 0), seconds: true, running: true, tickSound: true, highlight: ['second'] },
-    label: (time) => `${secondOf(time)} sekunder`,
-  },
-  {
-    title: 'Leses som minuttviseren',
-    text: `Sekundene telles akkurat som minuttene: hvert tall er 5 sekunder. Peker ${SECOND} på 3, har det gått 15 sekunder.`,
-    clock: { time: at(4, 20, 15), seconds: true, minuteLabels: true, highlight: ['second', 'minute-labels'] },
+    title: '60 sekunder er ett minutt',
+    text: `${capitalize(SECOND)} går én runde på ett minutt. Hvert tall er 5 sekunder. Dra den!`,
+    clock: { time: at(4, 20, 0), seconds: true, drag: ['second'], minuteLabels: true },
     label: secondsText,
-    actions: [
-      { label: '5 s', run: goTo(at(4, 20, 5)) },
-      { label: '15 s', run: goTo(at(4, 20, 15)) },
-      { label: '30 s', run: goTo(at(4, 20, 30)) },
-      { label: '45 s', run: goTo(at(4, 20, 45)) },
-    ],
-  },
-  {
-    title: 'Ett minutt går',
-    text: `Når ${SECOND} har gått en hel runde, flytter ${MINUTE} seg én liten strek, altså ett minutt.`,
-    clock: { time: at(4, 20, 0), seconds: true, highlight: ['second', 'minute'] },
-    label: (time) => `${short(Math.floor(time + 1e-9))} og ${secondOf(time)} sekunder`,
-    action: {
-      label: 'Spill av ett minutt',
-      run: (clock) => clock.animateTo(Math.round(clock.getTime() * 60) / 60 + 1, { duration: 4000, direction: 'forward' }),
-    },
-  },
-  {
-    title: 'Prøv selv',
-    text: `Dra den tynne ${SECOND} rundt. Se hvordan ${MINUTE} flytter seg når du går forbi 12.`,
-    clock: { time: at(4, 20, 0), seconds: true, drag: ['second'] },
-    label: secondsText,
-    hint: 'Dra den tynne viseren',
   },
   {
     title: 'Med sekunder',
-    text: 'Noen digitale klokker viser sekundene også, med et kolon til: først timer, så minutter, så sekunder.',
-    clock: { time: at(4, 20, 35), seconds: true, highlight: ['hour', 'minute', 'second'] },
-    label: () => '4:20:35 = 4 timer, 20 minutter, 35 sekunder',
+    text: 'Digitalt kommer sekundene sist: timer, minutter, sekunder.',
+    clock: { time: at(4, 20, 35), seconds: true, running: true },
+    label: withSeconds,
   },
 ];
 
